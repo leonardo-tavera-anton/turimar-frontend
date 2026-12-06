@@ -1,0 +1,1 @@
+hola bueno este frontend esta deployado en vercel, muy recomendado saludos

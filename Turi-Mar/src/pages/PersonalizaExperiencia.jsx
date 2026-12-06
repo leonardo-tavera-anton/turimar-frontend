@@ -34,8 +34,9 @@ export default function PersonalizaExperiencia({ onContinue, onSkip }) {
   };
 
   return (
-    <div className="min-h-screen w-full flex items-center justify-center bg-sky-50 px-5 py-10">
-      <div className="w-full max-w-xl bg-white rounded-2xl shadow-[0_20px_50px_rgba(20,60,90,0.08)] px-6 py-8 md:px-10 md:py-10">
+    <div className="personalize-page min-h-screen w-full flex items-center justify-center bg-sky-50 px-5 py-10">
+      <div className="personalize-card w-full max-w-xl bg-white rounded-2xl shadow-[0_20px_50px_rgba(20,60,90,0.08)] px-6 py-8 md:px-10 md:py-10">
+        <span className="personalize-step">TU VIAJE, A TU MANERA · 01 / 01</span>
         <h1 className="text-2xl md:text-[1.7rem] font-extrabold text-slate-900 text-center">
           Personaliza tu experiencia
         </h1>
@@ -55,8 +56,9 @@ export default function PersonalizaExperiencia({ onContinue, onSkip }) {
                 <button
                   key={tag}
                   type="button"
+                  aria-pressed={active}
                   onClick={() => toggleFood(tag)}
-                  className={`px-4 py-2 rounded-full border-[1.5px] text-sm font-semibold transition-colors ${
+                  className={`food-preference px-4 py-2 rounded-full border-[1.5px] text-sm font-semibold transition-colors ${
                     active
                       ? "bg-sky-500 border-sky-500 text-white"
                       : "bg-white border-slate-200 text-sky-700 hover:border-sky-300"
@@ -80,8 +82,9 @@ export default function PersonalizaExperiencia({ onContinue, onSkip }) {
                 <button
                   key={id}
                   type="button"
+                  aria-pressed={active}
                   onClick={() => setCompanion(id)}
-                  className={`flex flex-col items-center gap-2 px-3 py-4 rounded-xl border-[1.5px] transition-colors ${
+                  className={`companion-option flex flex-col items-center gap-2 px-3 py-4 rounded-xl border-[1.5px] transition-colors ${
                     active
                       ? "bg-sky-50 border-sky-500"
                       : "bg-white border-slate-200 hover:border-slate-300"

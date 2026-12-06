@@ -58,22 +58,22 @@ export default function TurimarLanding({ onLogin }) {
   };
 
   return (
-    <div className="min-h-screen flex flex-col md:flex-row bg-slate-900 text-white">
+    <div className="landing-shell min-h-screen flex flex-col md:flex-row bg-slate-900 text-white">
       {/* Lado izquierdo: Información y diseño */}
       
-      <div className="md:w-7/12 p-8 md:p-16 flex flex-col justify-between bg-gradient-to-br from-blue-900 via-slate-900 to-slate-950">
+      <div className="landing-story md:w-7/12 p-8 md:p-16 flex flex-col justify-between bg-gradient-to-br from-blue-900 via-slate-900 to-slate-950">
         <div>
-          <div className="flex items-center space-x-2 mb-12">
+          <div className="landing-brand flex items-center space-x-2 mb-12">
             <span className="bg-blue-600 px-3 py-1 rounded font-bold text-lg">TM</span>
             <span className="text-xl font-semibold tracking-wide">Turi-Mar</span>
           </div>
-          <p className="text-xs uppercase tracking-widest text-blue-400 mb-2 font-semibold">
+          <p className="landing-eyebrow text-xs uppercase tracking-widest text-blue-400 mb-2 font-semibold">
             Turismo & Gastronomía Local
           </p>
-          <h1 className="text-4xl md:text-6xl font-extrabold tracking-tight mb-6 leading-tight">
+          <h1 className="landing-title text-4xl md:text-6xl font-extrabold tracking-tight mb-6 leading-tight">
             Descubre los sabores ocultos del mar
           </h1>
-          <p className="text-slate-300 text-lg max-w-lg mb-8">
+          <p className="landing-description text-slate-300 text-lg max-w-lg mb-8">
             Rutas gastronómicas, huariques auténticos y puntos históricos costeros — todo en un solo mapa.
           </p>
 
@@ -83,7 +83,7 @@ export default function TurimarLanding({ onLogin }) {
           </div>
         </div>
 
-        <div className="flex space-x-12 pt-6 border-t border-slate-800">
+        <div className="landing-stats flex space-x-12 pt-6 border-t border-slate-800">
           <div>
             <p className="text-3xl font-bold text-white">142+</p>
             <p className="text-xs text-slate-400">NEGOCIOS</p>
@@ -100,8 +100,8 @@ export default function TurimarLanding({ onLogin }) {
       </div>
 
       {/* Lado derecho: Formulario funcional de Autenticación integrado */}
-      <div className="md:w-5/12 bg-white text-slate-800 p-8 md:p-12 flex flex-col justify-center">
-        <div className="max-w-md w-full mx-auto">
+      <div className="landing-auth md:w-5/12 bg-white text-slate-800 p-8 md:p-12 flex flex-col justify-center">
+        <div className="landing-auth-inner max-w-md w-full mx-auto">
           <h2 className="text-2xl font-bold text-slate-900 mb-2">
             {isSignUp ? 'Crea tu cuenta en Turi-Mar' : 'Iniciar Sesión'}
           </h2>
@@ -112,10 +112,11 @@ export default function TurimarLanding({ onLogin }) {
           <form onSubmit={handleAuth} className="space-y-4">
             {isSignUp && (
               <div>
-                <label className="block text-xs font-semibold uppercase text-slate-600 mb-1">
+                <label htmlFor="signup-name" className="block text-xs font-semibold uppercase text-slate-600 mb-1">
                   Nombre completo
                 </label>
                 <input
+                  id="signup-name"
                   type="text"
                   required
                   minLength={2}
@@ -131,10 +132,11 @@ export default function TurimarLanding({ onLogin }) {
               </div>
             )}
             <div>
-              <label className="block text-xs font-semibold uppercase text-slate-600 mb-1">
+              <label htmlFor="auth-email" className="block text-xs font-semibold uppercase text-slate-600 mb-1">
                 Correo Electrónico
               </label>
               <input
+                id="auth-email"
                 type="email"
                 required
                 placeholder="tu@correo.com"
@@ -148,10 +150,11 @@ export default function TurimarLanding({ onLogin }) {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold uppercase text-slate-600 mb-1">
+              <label htmlFor="auth-password" className="block text-xs font-semibold uppercase text-slate-600 mb-1">
                 Contraseña
               </label>
               <input
+                id="auth-password"
                 type="password"
                 required
                 placeholder="••••••••"
@@ -165,7 +168,7 @@ export default function TurimarLanding({ onLogin }) {
             </div>
 
             {message && (
-              <div className="p-3 text-sm font-medium text-blue-700 bg-blue-50 border border-blue-200 rounded-lg text-center">
+              <div role="status" aria-live="polite" className="p-3 text-sm font-medium text-blue-700 bg-blue-50 border border-blue-200 rounded-lg text-center">
                 {message}
               </div>
             )}

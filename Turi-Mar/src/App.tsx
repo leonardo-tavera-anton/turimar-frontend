@@ -80,19 +80,24 @@ function App() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-950 text-white">
-        <p className="animate-pulse">Cargando Turi-Mar...</p>
+      <div className="app-loading-screen">
+        <div className="app-loading-card">
+          <span className="app-loading-mark">◒</span>
+          <p>Cargando Turi-Mar...</p>
+          <span className="app-loading-track"><i /></span>
+        </div>
       </div>
     )
   }
 
   if (generatingRoute) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-950 text-white">
-        <div className="text-center">
-          <p className="text-4xl animate-pulse">◌</p>
-          <p className="mt-4">Nuestra IA está diseñando tu ruta ideal...</p>
-          <small className="text-slate-400">Esto puede tardar unos segundos.</small>
+      <div className="app-loading-screen">
+        <div className="app-loading-card">
+          <span className="app-loading-mark app-loading-spark">✦</span>
+          <p>Nuestra IA está diseñando tu ruta ideal...</p>
+          <small>Esto puede tardar unos segundos.</small>
+          <span className="app-loading-track"><i /></span>
         </div>
       </div>
     )

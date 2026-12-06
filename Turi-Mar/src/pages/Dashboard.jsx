@@ -911,6 +911,26 @@ export default function Dashboard({ onLogout, rutaData, routeError }) {
         </nav>
       </header>
       <main className="content">
+        <section className="dashboard-welcome" aria-labelledby="dashboard-welcome-title">
+          <div className="dashboard-welcome-copy">
+            <span className="dashboard-welcome-kicker">TU PRÓXIMA AVENTURA EMPIEZA AQUÍ</span>
+            <h1 id="dashboard-welcome-title">
+              Hola{profile?.user_metadata?.full_name ? `, ${profile.user_metadata.full_name.split(" ")[0]}` : ""}.<br />
+              La bahía te espera.
+            </h1>
+            <p>Encuentra sabores locales, rincones con historia y rutas hechas para disfrutar a tu ritmo.</p>
+            <div className="dashboard-welcome-actions">
+              <button type="button" onClick={() => setSelectedGuide({ title: "Plan de Ruta" })}>Crear mi ruta <span>→</span></button>
+              <a href="#guides">Explorar guías</a>
+            </div>
+          </div>
+          <div className="dashboard-welcome-art" aria-hidden="true">
+            <span className="welcome-sun" />
+            <span className="welcome-bird">⌁</span>
+            <span className="welcome-coastline" />
+            <span className="welcome-art-label">BAHÍA DE FERROL <i>·</i> ÁNCASH</span>
+          </div>
+        </section>
         <section className="community-locals-section">
           <div className="section-title">
             <div><h2>Locales de la comunidad</h2><p>Descubre lugares publicados por sus dueños.</p></div>
@@ -964,7 +984,7 @@ export default function Dashboard({ onLogout, rutaData, routeError }) {
           routeError={routeError}
           onOpen={() => setSelectedGuide({ title: "Plan de Ruta" })}
         />
-        <section className="guides-section">
+        <section className="guides-section" id="guides">
           <div className="section-title">
             <div>
               <h1>Guías Temáticas Turi-Mar</h1>
