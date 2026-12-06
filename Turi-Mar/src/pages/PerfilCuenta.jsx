@@ -749,7 +749,6 @@ export default function PerfilCuenta({ profile, onBack }) {
                     <div>
                       <strong>{local.nombre ?? "Local sin nombre"}</strong>
                       <small>{local.categoria ?? "Local"} · {local.direccion ?? "Sin dirección"}</small>
-                      <small>{local.latitud ?? local.latitude}, {local.longitud ?? local.longitude}</small>
                     </div>
                     <div className="fig-local-actions">
                       <button className="fig-secondary" onClick={() => { setViewingLocal(local); setLocalDetailTab("details"); setMenuItems([]); setMenuError(""); }}>Ver local</button>

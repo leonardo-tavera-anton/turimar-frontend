@@ -2337,3 +2337,191 @@ footer {
     flex-direction: column;
   }
 }
+
+.fig-profile-hero {
+  padding: 30px 20px 20px !important;
+}
+
+.fig-avatar {
+  width: 76px !important;
+  height: 76px !important;
+}
+
+.fig-profile-content {
+  padding: 20px 0 42px !important;
+}
+
+.fig-tabs {
+  margin-bottom: 14px !important;
+}
+
+.fig-tabs button {
+  min-height: 38px;
+  padding: 8px 12px !important;
+}
+
+.fig-box,
+.fig-owner-card {
+  padding: 20px !important;
+  border-radius: 16px !important;
+}
+
+.fig-section-title {
+  margin-bottom: 14px !important;
+}
+
+.fig-section-title h2,
+.fig-owner-header h2 {
+  font-size: 19px !important;
+}
+
+.fig-user-route-list,
+.fig-local-list {
+  gap: 10px !important;
+}
+
+.fig-user-route {
+  gap: 9px;
+  padding: 15px !important;
+}
+
+.fig-user-route-heading h3 {
+  font-size: 16px !important;
+}
+
+.fig-user-route > p {
+  font-size: 12px !important;
+  line-height: 1.5 !important;
+}
+
+.fig-user-route li {
+  padding: 7px 9px !important;
+}
+
+.fig-user-route-actions button,
+.fig-local-actions button,
+.fig-owner-actions button {
+  min-height: 36px;
+  padding: 8px 11px !important;
+}
+
+.fig-local-item {
+  min-height: 0;
+  padding: 12px !important;
+}
+
+.fig-local-item strong {
+  font-size: 14px !important;
+}
+
+.fig-local-item small {
+  font-size: 11px !important;
+}
+
+.fig-owner-header {
+  margin-bottom: 16px !important;
+}
+
+.fig-owner-form {
+  gap: 12px !important;
+}
+
+.fig-owner-form > label {
+  gap: 6px !important;
+  font-size: 11px !important;
+}
+
+.fig-owner-form input:not([type="checkbox"]):not([type="file"]),
+.fig-owner-form select,
+.fig-owner-form textarea {
+  min-height: 42px;
+  padding: 9px 11px !important;
+  font-size: 12px !important;
+}
+
+.fig-owner-form textarea {
+  min-height: 80px;
+}
+
+.fig-local-image-field {
+  padding: 12px;
+}
+
+.fig-local-map {
+  height: clamp(250px, 32vw, 360px) !important;
+}
+
+.fig-owner-actions {
+  margin-top: 16px !important;
+}
+
+.fig-account-settings {
+  gap: 12px !important;
+}
+
+.fig-account-settings > .fig-settings,
+.fig-account-settings > .fig-account-form {
+  padding: 20px !important;
+}
+
+.fig-account-settings .fig-settings > h2,
+.fig-account-form h2 {
+  margin-bottom: 14px !important;
+}
+
+.fig-toggle,
+.fig-setting-select {
+  min-height: 54px;
+  padding: 10px 0 !important;
+}
+
+.fig-schedule-field {
+  gap: 10px;
+  padding: 14px;
+}
+
+.fig-schedule-heading h3 {
+  font-size: 14px;
+}
+
+.fig-schedule-heading p {
+  font-size: 11px;
+}
+
+.fig-schedule-grid {
+  gap: 7px;
+}
+
+.fig-schedule-day {
+  grid-template-columns: 76px minmax(0, 1fr);
+  gap: 8px;
+  padding: 8px;
+}
+
+.fig-schedule-preview {
+  padding-top: 9px;
+  font-size: 10px;
+}
+
+@media (max-width: 460px) {
+  .fig-profile-hero {
+    padding: 24px 14px 18px !important;
+  }
+
+  .fig-box,
+  .fig-owner-card {
+    padding: 15px !important;
+  }
+
+  .fig-schedule-day {
+    grid-template-columns: 68px minmax(0, 1fr);
+    gap: 6px;
+    padding: 7px;
+  }
+}
+
+@media (max-width: 350px) {
+  .fig-schedule-day {
+    grid-template-columns: 1fr;
+  }
+}
