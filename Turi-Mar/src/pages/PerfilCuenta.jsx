@@ -761,9 +761,10 @@ export default function PerfilCuenta({ profile, onBack }) {
               <div className="fig-local-list">
                 {locals.map((local) => (
                   <article className="fig-local-item" key={local.id}>
-                    <div>
+                    <div className="fig-local-copy">
                       <strong>{local.nombre ?? "Local sin nombre"}</strong>
-                      <small>{local.categoria ?? "Local"} · {local.direccion ?? "Sin dirección"}</small>
+                      <span className="fig-local-category">{formatCategoryLabel(local.categoria ?? local.tipo_local ?? "Local")}</span>
+                      <small>{local.direccion ?? "Sin dirección"}</small>
                     </div>
                     <div className="fig-local-actions">
                       <button className="fig-secondary" onClick={() => { setViewingLocal(local); setLocalDetailTab("details"); setMenuItems([]); setMenuError(""); }}>Ver local</button>
