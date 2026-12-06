@@ -17,6 +17,51 @@ const ownerTabs = [
   { id: "settings", icon: "⚙", label: "Configuración" },
 ];
 
+const WEEKDAYS = [
+  { id: "lun", label: "Lunes", shortLabel: "Lun" },
+  { id: "mar", label: "Martes", shortLabel: "Mar" },
+  { id: "mie", label: "Miércoles", shortLabel: "Mié" },
+  { id: "jue", label: "Jueves", shortLabel: "Jue" },
+  { id: "vie", label: "Viernes", shortLabel: "Vie" },
+  { id: "sab", label: "Sábado", shortLabel: "Sáb" },
+  { id: "dom", label: "Domingo", shortLabel: "Dom" },
+];
+
+function createEmptyWeeklySchedule() {
+  return Object.fromEntries(WEEKDAYS.map(({ id }) => [id, {
+    open: false,
+    opensAt: "09:00",
+    closesAt: "18:00",
+  }]));
+}
+
+function parseWeeklySchedule(value = "") {
+  const parsed = createEmptyWeeklySchedule();
+  const dayIds = { lun: "lun", mar: "mar", mie: "mie", jue: "jue", vie: "vie", sab: "sab", dom: "dom" };
+  const matches = value.matchAll(/(Lun|Mar|Mi[eé]|Jue|Vie|S[aá]b|Dom)\s*:\s*(Cerrado|(\d{2}:\d{2})\s*[–-]\s*(\d{2}:\d{2}))/gi);
+  let foundSchedule = false;
+
+  for (const match of matches) {
+    const shortDay = match[1].normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    const dayId = dayIds[shortDay];
+    if (!dayId) continue;
+
+    foundSchedule = true;
+    if (match[2].toLowerCase() !== "cerrado") {
+      parsed[dayId] = { open: true, opensAt: match[3], closesAt: match[4] };
+    }
+  }
+
+  return foundSchedule ? parsed : null;
+}
+
+function formatWeeklySchedule(schedule) {
+  return WEEKDAYS
+    .filter(({ id }) => schedule[id].open)
+    .map(({ id, shortLabel }) => `${shortLabel}: ${schedule[id].opensAt}–${schedule[id].closesAt}`)
+    .join(" · ");
+}
+
 // Perfil con rutas, locales del propietario y configuración de la cuenta.
 export default function PerfilCuenta({ profile, onBack }) {
   const [displayName, setDisplayName] = useState(profile?.user_metadata?.full_name || profile?.email?.split("@")[0] || "Usuario Turi-Mar");
@@ -36,6 +81,9 @@ export default function PerfilCuenta({ profile, onBack }) {
     latitud: "",
     longitud: "",
   });
+  const [weeklySchedule, setWeeklySchedule] = useState(createEmptyWeeklySchedule);
+  const [weeklyScheduleEdited, setWeeklyScheduleEdited] = useState(false);
+  const [legacySchedule, setLegacySchedule] = useState("");
   const [locals, setLocals] = useState([]);
   const [viewingLocal, setViewingLocal] = useState(null);
   const [localDetailTab, setLocalDetailTab] = useState("details");
@@ -292,6 +340,9 @@ export default function PerfilCuenta({ profile, onBack }) {
 
   const resetLocalForm = () => {
     setLocalForm({ nombre: "", categoria: "restaurante", direccion: "", horario: "", telefono: "", descripcion: "", imagen_url: "", latitud: "", longitud: "" });
+    setWeeklySchedule(createEmptyWeeklySchedule());
+    setWeeklyScheduleEdited(false);
+    setLegacySchedule("");
     if (localImagePreview.startsWith("blob:")) URL.revokeObjectURL(localImagePreview);
     setLocalImagePreview("");
     setLocalImageFile(null);
@@ -313,6 +364,12 @@ export default function PerfilCuenta({ profile, onBack }) {
       setMessage("Selecciona la ubicación en el mapa o ingresa coordenadas válidas.");
       return;
     }
+    if (weeklyScheduleEdited && WEEKDAYS.some(({ id }) => (
+      weeklySchedule[id].open && weeklySchedule[id].closesAt <= weeklySchedule[id].opensAt
+    ))) {
+      setMessage("La hora de cierre debe ser posterior a la hora de apertura.");
+      return;
+    }
 
     const payload = {
       usuario_id: profile.id,
@@ -320,7 +377,7 @@ export default function PerfilCuenta({ profile, onBack }) {
       categoria: localForm.categoria,
       descripcion: localForm.descripcion.trim(),
       direccion: localForm.direccion.trim(),
-      horario: localForm.horario.trim(),
+      horario: weeklyScheduleEdited ? formatWeeklySchedule(weeklySchedule) : localForm.horario.trim(),
       telefono: localForm.telefono.trim(),
       imagen_url: localForm.imagen_url || null,
       latitud: latitude,
@@ -351,6 +408,11 @@ export default function PerfilCuenta({ profile, onBack }) {
 
   const editLocal = (local) => {
     if (localImagePreview.startsWith("blob:")) URL.revokeObjectURL(localImagePreview);
+    const savedSchedule = local.horario ?? "";
+    const parsedSchedule = parseWeeklySchedule(savedSchedule);
+    setWeeklySchedule(parsedSchedule ?? createEmptyWeeklySchedule());
+    setWeeklyScheduleEdited(false);
+    setLegacySchedule(savedSchedule && !parsedSchedule ? savedSchedule : "");
     setLocalForm({
       nombre: local.nombre ?? "",
       categoria: local.categoria ?? "restaurante",
@@ -367,6 +429,14 @@ export default function PerfilCuenta({ profile, onBack }) {
     setEditingLocalId(local.id);
     setMessage("");
     setTab("add-local");
+  };
+
+  const updateWeeklySchedule = (dayId, changes) => {
+    setWeeklySchedule((current) => ({
+      ...current,
+      [dayId]: { ...current[dayId], ...changes },
+    }));
+    setWeeklyScheduleEdited(true);
   };
 
   const removeLocal = async (local) => {
@@ -447,6 +517,10 @@ export default function PerfilCuenta({ profile, onBack }) {
       { enableHighAccuracy: true, timeout: 12000 },
     );
   };
+
+  const viewedSchedule = viewingLocal
+    ? parseWeeklySchedule(viewingLocal.horario ?? "")
+    : null;
 
   return (
     <main className="fig-profile">
@@ -628,7 +702,18 @@ export default function PerfilCuenta({ profile, onBack }) {
                     <dl>
                       <div><dt>Categoría</dt><dd>{viewingLocal.categoria ?? viewingLocal.tipo_local ?? "Local"}</dd></div>
                       <div><dt>Dirección</dt><dd>{viewingLocal.direccion || "Sin dirección"}</dd></div>
-                      <div><dt>Horario</dt><dd>{viewingLocal.horario || "Sin horario registrado"}</dd></div>
+                      <div>
+                        <dt>Horario</dt>
+                        <dd>
+                          {viewedSchedule ? (
+                            <ul className="fig-opening-hours-list">
+                              {WEEKDAYS.filter(({ id }) => viewedSchedule[id].open).map(({ id, label }) => (
+                                <li key={id}><span>{label}</span><strong>{viewedSchedule[id].opensAt}–{viewedSchedule[id].closesAt}</strong></li>
+                              ))}
+                            </ul>
+                          ) : viewingLocal.horario || "Sin horario registrado"}
+                        </dd>
+                      </div>
                       <div><dt>Teléfono</dt><dd>{viewingLocal.telefono || "Sin teléfono registrado"}</dd></div>
                     </dl>
                     <button className="fig-secondary" onClick={() => editLocal(viewingLocal)}>Editar local</button>
@@ -728,10 +813,62 @@ export default function PerfilCuenta({ profile, onBack }) {
                   <input value={localForm.direccion} placeholder="Haz clic en el mapa para detectar la dirección" onChange={(event) => { setLocalForm((current) => ({ ...current, direccion: event.target.value })); setAddressLookupStatus(""); }} />
                   {addressLookupStatus && <small className="fig-local-map-status" role="status">{addressLookupStatus}</small>}
                 </label>
-                <label>
-                  Horario
-                  <input value={localForm.horario} onChange={(event) => setLocalForm((current) => ({ ...current, horario: event.target.value }))} />
-                </label>
+                <section className="full-width fig-schedule-field" aria-labelledby="local-hours-title">
+                  <div className="fig-schedule-heading">
+                    <div>
+                      <h3 id="local-hours-title">Horario de atención</h3>
+                      <p>Activa los días que atiendes y define tus horas de apertura y cierre.</p>
+                    </div>
+                    <span>{WEEKDAYS.filter(({ id }) => weeklySchedule[id].open).length} días abiertos</span>
+                  </div>
+                  {legacySchedule && (
+                    <p className="fig-schedule-legacy">
+                      Horario anterior: <strong>{legacySchedule}</strong>. Selecciona días para reemplazarlo con el nuevo horario semanal.
+                    </p>
+                  )}
+                  <div className="fig-schedule-grid">
+                    {WEEKDAYS.map(({ id, label }) => {
+                      const day = weeklySchedule[id];
+                      return (
+                        <div className={`fig-schedule-day ${day.open ? "is-open" : ""}`} key={id}>
+                          <label className="fig-schedule-day-toggle">
+                            <input
+                              type="checkbox"
+                              checked={day.open}
+                              aria-label={`${label}: ${day.open ? "abierto" : "cerrado"}`}
+                              onChange={(event) => updateWeeklySchedule(id, { open: event.target.checked })}
+                            />
+                            <span>{label}</span>
+                          </label>
+                          {day.open ? (
+                            <div className="fig-schedule-times">
+                              <label>
+                                <span>Apertura</span>
+                                <input
+                                  type="time"
+                                  value={day.opensAt}
+                                  onChange={(event) => updateWeeklySchedule(id, { opensAt: event.target.value })}
+                                />
+                              </label>
+                              <span className="fig-schedule-separator">a</span>
+                              <label>
+                                <span>Cierre</span>
+                                <input
+                                  type="time"
+                                  value={day.closesAt}
+                                  onChange={(event) => updateWeeklySchedule(id, { closesAt: event.target.value })}
+                                />
+                              </label>
+                            </div>
+                          ) : <span className="fig-schedule-closed">Cerrado</span>}
+                        </div>
+                      );
+                    })}
+                  </div>
+                  <p className="fig-schedule-preview" aria-live="polite">
+                    {formatWeeklySchedule(weeklySchedule) || "Activa los días de atención para publicar un horario."}
+                  </p>
+                </section>
                 <label>
                   Teléfono
                   <input value={localForm.telefono} onChange={(event) => setLocalForm((current) => ({ ...current, telefono: event.target.value }))} />
