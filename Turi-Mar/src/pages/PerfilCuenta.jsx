@@ -62,6 +62,15 @@ function formatWeeklySchedule(schedule) {
     .join(" · ");
 }
 
+function formatCategoryLabel(category) {
+  if (!category) return "Sin categoría";
+  return String(category)
+    .split(/[_\s-]+/)
+    .filter(Boolean)
+    .map((word) => `${word[0].toLocaleUpperCase("es")}${word.slice(1).toLocaleLowerCase("es")}`)
+    .join(" ");
+}
+
 // Perfil con rutas, locales del propietario y configuración de la cuenta.
 export default function PerfilCuenta({ profile, onBack }) {
   const [displayName, setDisplayName] = useState(profile?.user_metadata?.full_name || profile?.email?.split("@")[0] || "Usuario Turi-Mar");
@@ -629,14 +638,20 @@ export default function PerfilCuenta({ profile, onBack }) {
               {routes.map((route) => {
                 const routeId = route.id ?? route.ruta_id;
                 const routeTitle = route.titulo ?? route.titulo_ruta ?? route.nombre ?? "Ruta sin título";
+                const categoryLabel = formatCategoryLabel(route.categoria);
                 const points = route.puntos ?? route.points ?? [];
                 return (
                   <article className="fig-user-route" key={routeId ?? routeTitle}>
                     <div className="fig-user-route-heading">
-                      <div><span>RUTA</span><h3>{routeTitle}</h3></div>
-                      <small>{route.categoria ?? "Sin categoría"}</small>
+                      <div><span>RUTA GUARDADA</span><h3>{routeTitle}</h3></div>
+                      <small>{categoryLabel}</small>
                     </div>
-                    {route.descripcion && <p>{route.descripcion}</p>}
+                    {route.descripcion && (route.descripcion.length > 100 ? (
+                      <details className="fig-user-route-description">
+                        <summary>Ver descripción completa</summary>
+                        <p>{route.descripcion}</p>
+                      </details>
+                    ) : <p>{route.descripcion}</p>)}
                     <div className="fig-user-route-meta">
                       {route.duracion_total_horas != null && <span>{route.duracion_total_horas} h</span>}
                       {route.presupuesto_total_estimado != null && <span>S/ {Number(route.presupuesto_total_estimado).toFixed(2)}</span>}
