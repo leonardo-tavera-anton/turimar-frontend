@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "../supabaseClient";
 import RealMap from "../components/dashboard/RealMap";
-import { createLocal, createLocalDish, deleteLocal, getLocalMenu, getOwnerLocals, updateLocal, uploadLocalImage } from "../services/localService";
+import { createLocal, createLocalDish, deleteLocal, getLocalMenu, getOwnerLocals, updateLocal, uploadLocalImage, uploadProfileImage } from "../services/localService";
 import { reverseGeocode } from "../services/placeLookup";
 import { deleteUserRoute, getCachedUserRoutes, getRoutePoints, getUserRoutes } from "../services/routeService";
 import { getDrivingRoute } from "../services/directionsService";
@@ -83,10 +83,13 @@ function formatCategoryLabel(category) {
 }
 
 // Perfil con rutas, locales del propietario y configuración de la cuenta.
-export default function PerfilCuenta({ profile, onBack }) {
+export default function PerfilCuenta({ profile, onBack, onProfileUpdated }) {
   const [displayName, setDisplayName] = useState(profile?.user_metadata?.full_name || profile?.email?.split("@")[0] || "Usuario Turi-Mar");
   const name = displayName;
   const initials = name.split(/\s+/).map((part) => part[0]).slice(0, 2).join("").toUpperCase();
+  const [profileImageUrl, setProfileImageUrl] = useState(profile?.user_metadata?.avatar_url ?? profile?.user_metadata?.picture ?? "");
+  const [profileImagePreview, setProfileImagePreview] = useState(profileImageUrl);
+  const [profileImageFile, setProfileImageFile] = useState(null);
   const [role, setRole] = useState("propietario");
   const tabs = role === "propietario" ? ownerTabs : clientTabs;
   const [tab, setTab] = useState("my-routes");
@@ -141,6 +144,10 @@ export default function PerfilCuenta({ profile, onBack }) {
   }));
   const [message, setMessage] = useState("");
   const [saving, setSaving] = useState(false);
+  useEffect(() => {
+    if (!profileImagePreview.startsWith("blob:")) return undefined;
+    return () => URL.revokeObjectURL(profileImagePreview);
+  }, [profileImagePreview]);
   useEffect(() => {
     if (tab !== "my-routes" || !profile?.id) return;
 
@@ -280,6 +287,56 @@ export default function PerfilCuenta({ profile, onBack }) {
     } finally {
       setSaving(false);
     }
+  };
+  const selectProfileImage = (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      setMessage("Selecciona una imagen JPG, PNG o WebP.");
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setMessage("La imagen no puede superar los 5 MB.");
+      return;
+    }
+    setMessage("");
+    setProfileImageFile(file);
+    setProfileImagePreview(URL.createObjectURL(file));
+  };
+  const saveProfileImage = async () => {
+    if (!profile?.id) {
+      setMessage("Inicia sesión nuevamente para actualizar tu foto de perfil.");
+      return;
+    }
+    if (!profileImageFile) return;
+
+    setSaving(true);
+    setMessage("");
+    try {
+      const avatarUrl = await uploadProfileImage(profileImageFile, profile.id);
+      const { data, error } = await supabase.auth.updateUser({ data: { avatar_url: avatarUrl } });
+      if (error) throw error;
+
+      const updatedProfile = data.user ?? {
+        ...profile,
+        user_metadata: { ...profile.user_metadata, avatar_url: avatarUrl },
+      };
+      setProfileImageUrl(avatarUrl);
+      setProfileImagePreview(avatarUrl);
+      setProfileImageFile(null);
+      onProfileUpdated?.(updatedProfile);
+      setMessage("Foto de perfil actualizada.");
+    } catch (error) {
+      setMessage(`No se pudo actualizar la foto: ${error.message}`);
+    } finally {
+      setSaving(false);
+    }
+  };
+  const cancelProfileImage = () => {
+    setProfileImageFile(null);
+    setProfileImagePreview(profileImageUrl);
+    setMessage("");
   };
   const followSavedRoute = async (route) => {
     const routeId = route.id ?? route.ruta_id;
@@ -561,7 +618,9 @@ export default function PerfilCuenta({ profile, onBack }) {
           </div>
           <div className="fig-identity">
             <div className="fig-avatar">
-              {initials}
+              {profileImagePreview
+                ? <img className="fig-avatar-image" src={profileImagePreview} alt={`Foto de perfil de ${name}`} />
+                : initials}
             </div>
             <div className="fig-identity-copy">
               <h1>{name}</h1>
@@ -958,6 +1017,37 @@ export default function PerfilCuenta({ profile, onBack }) {
             <form className="fig-box fig-account-form" onSubmit={saveAccount}>
               <h2>Datos de cuenta</h2>
               <p className="fig-panel-intro">Mantén actualizados tus datos de acceso y contacto.</p>
+              <div className="fig-account-avatar-upload">
+                <strong>Foto de perfil</strong>
+                <div className="fig-account-avatar-row">
+                  <div className="fig-account-avatar-preview">
+                    {profileImagePreview
+                      ? <img src={profileImagePreview} alt={`Vista previa de foto de ${name}`} />
+                      : initials}
+                  </div>
+                  <div className="fig-account-avatar-controls">
+                    <input
+                      id="profile-avatar-file"
+                      className="fig-account-avatar-file"
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      onChange={selectProfileImage}
+                    />
+                    <label className="fig-account-avatar-select" htmlFor="profile-avatar-file">
+                      {profileImageUrl ? "Cambiar imagen" : "Elegir imagen"}
+                    </label>
+                    <small>JPG, PNG o WebP · máximo 5 MB</small>
+                    {profileImageFile && (
+                      <div className="fig-account-avatar-actions">
+                        <button type="button" className="fig-primary" onClick={saveProfileImage} disabled={saving}>
+                          {saving ? "Subiendo foto…" : "Guardar foto"}
+                        </button>
+                        <button type="button" className="fig-secondary" onClick={cancelProfileImage} disabled={saving}>Cancelar</button>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
               <label>
                 Nombre completo
                 <input required minLength={2} maxLength={100} autoComplete="name" value={accountForm.nombre} onChange={(event) => setAccountForm((current) => ({ ...current, nombre: event.target.value }))} />

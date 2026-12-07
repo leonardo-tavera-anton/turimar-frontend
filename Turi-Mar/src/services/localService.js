@@ -72,11 +72,11 @@ export async function getPublicLocals() {
   }
 }
 
-export async function uploadLocalImage(file, userId) {
+async function uploadUserImage(file, userId, folder = "") {
   if (!["image/jpeg", "image/png", "image/webp"].includes(file?.type)) throw new Error("Selecciona una imagen JPG, PNG o WebP.");
   if (file.size > 5 * 1024 * 1024) throw new Error("La imagen no puede superar los 5 MB.");
   const safeName = file.name.normalize("NFKD").replace(/[^a-zA-Z0-9._-]/g, "-");
-  const objectPath = `${userId}/${crypto.randomUUID()}-${safeName}`;
+  const objectPath = [userId, folder, `${crypto.randomUUID()}-${safeName}`].filter(Boolean).join("/");
   const { error } = await supabase.storage.from("locales").upload(objectPath, file, {
     cacheControl: "3600",
     contentType: file.type,
@@ -85,6 +85,14 @@ export async function uploadLocalImage(file, userId) {
   if (error) throw new Error(`No se pudo subir la imagen: ${error.message}`);
   const { data } = supabase.storage.from("locales").getPublicUrl(objectPath);
   return data.publicUrl;
+}
+
+export function uploadLocalImage(file, userId) {
+  return uploadUserImage(file, userId);
+}
+
+export function uploadProfileImage(file, userId) {
+  return uploadUserImage(file, userId, "profile");
 }
 
 export async function getLocalRating(localId) {

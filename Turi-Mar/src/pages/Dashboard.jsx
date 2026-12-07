@@ -988,7 +988,7 @@ export default function Dashboard({ onLogout, rutaData, routeError }) {
     window.setTimeout(() => setNotice(DEFAULT_NOTICE), 2800);
   };
   if (profileOpen) {
-    return <PerfilCuenta profile={profile} onBack={() => setProfileOpen(false)} />;
+    return <PerfilCuenta profile={profile} onProfileUpdated={setProfile} onBack={() => setProfileOpen(false)} />;
   }
   if (selectedPublicRoute) {
     return <CommunityRouteDetail route={selectedPublicRoute} onBack={() => setSelectedPublicRoute(null)} />;
@@ -1044,7 +1044,9 @@ export default function Dashboard({ onLogout, rutaData, routeError }) {
             aria-expanded={profileOpen}
             onClick={() => setProfileOpen((open) => !open)}
           >
-            {(profile?.user_metadata?.full_name || profile?.email || "JR").slice(0, 2).toUpperCase()}
+            {profile?.user_metadata?.avatar_url
+              ? <img className="profile-trigger-image" src={profile.user_metadata.avatar_url} alt="" />
+              : (profile?.user_metadata?.full_name || profile?.email || "JR").slice(0, 2).toUpperCase()}
           </button>
           {profileOpen && (
             <div className="profile-menu">
