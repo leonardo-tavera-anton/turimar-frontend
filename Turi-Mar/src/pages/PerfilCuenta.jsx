@@ -14,6 +14,8 @@ import addLocalIcon from "../assets/profile-add-local.png";
 import settingsIcon from "../assets/profile-settings.png";
 import languageIcon from "../assets/profile-language.png";
 import currencyIcon from "../assets/profile-currency.png";
+import notificationIcon from "../assets/profile-notifications.png";
+import gpsIcon from "../assets/profile-gps.png";
 
 const clientTabs = [
   { id: "my-routes", icon: myRoutesIcon, label: "Mis rutas" },
@@ -989,12 +991,14 @@ function Settings({ settings, setSettings, save, saving }) {
       <p className="fig-panel-intro">Personaliza cómo Turi-Mar usa tu ubicación y qué avisos quieres recibir.</p>
       <Toggle
         label="Notificaciones push"
+        icon={notificationIcon}
         hint="Eventos y nuevos lugares cercanos"
         checked={settings.push}
         onClick={() => toggleSetting("push")}
       />
       <Toggle
         label="GPS por defecto"
+        icon={gpsIcon}
         hint="Activar ubicación al abrir la app"
         checked={settings.gps}
         onClick={() => toggleSetting("gps")}
@@ -1030,11 +1034,11 @@ function Settings({ settings, setSettings, save, saving }) {
   );
 }
 
-function Toggle({ label, hint, checked, onClick }) {
+function Toggle({ label, icon, hint, checked, onClick }) {
   return (
     <div className="fig-toggle">
       <div>
-        <strong>{label}</strong>
+        <strong className="fig-toggle-label"><img src={icon} alt="" />{label}</strong>
         <small>{hint}</small>
       </div>
       <button

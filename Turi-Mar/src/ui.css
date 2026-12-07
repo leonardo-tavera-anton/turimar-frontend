@@ -3672,6 +3672,10 @@ footer {
   margin: -7px 0 7px;
 }
 
+.fig-account-settings .fig-settings > .fig-panel-intro {
+  margin: 4px 0 10px;
+}
+
 .fig-setting-select .fig-setting-select-label {
   display: inline-flex;
   min-width: 112px;
@@ -3688,6 +3692,35 @@ footer {
   height: 32px;
   flex: 0 0 32px;
   object-fit: contain;
+}
+
+.fig-toggle > div {
+  display: grid;
+  gap: 5px;
+}
+
+.fig-toggle .fig-toggle-label {
+  display: inline-flex;
+  min-height: 34px;
+  align-items: center;
+  gap: 10px;
+  color: #294d68 !important;
+  font-size: 15px !important;
+  font-weight: 800 !important;
+}
+
+.fig-toggle-label img {
+  display: block;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  object-fit: contain;
+}
+
+.fig-toggle > div > small {
+  padding-left: 42px;
+  color: #71859b !important;
+  font-size: 11px !important;
 }
 
 .fig-setting-select select {
@@ -3760,5 +3793,19 @@ footer {
     width: 28px;
     height: 28px;
     flex-basis: 28px;
+  }
+
+  .fig-toggle .fig-toggle-label {
+    font-size: 14px !important;
+  }
+
+  .fig-toggle-label img {
+    width: 28px;
+    height: 28px;
+    flex-basis: 28px;
+  }
+
+  .fig-toggle > div > small {
+    padding-left: 38px;
   }
 }
