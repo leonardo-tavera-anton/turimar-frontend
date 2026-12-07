@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import {
   CircleMarker,
   MapContainer,
+  Marker,
   Polyline,
   Popup,
   TileLayer,
@@ -9,9 +10,34 @@ import {
   useMapEvents,
   ZoomControl,
 } from "react-leaflet";
+import { divIcon } from "leaflet";
 import "leaflet/dist/leaflet.css";
 
 const CHIMBOTE_CENTER = [-9.075, -78.594];
+const LOCAL_CATEGORIES = [
+  { label: "Restaurante", color: "#e56b32", icon: "🍽️", matches: /restaurante|gastronom|comida|cevich|bar|caf[eé]/ },
+  { label: "Hotel", color: "#7657c7", icon: "🛏️", matches: /hotel|hostal|hospedaje|alojamiento/ },
+  { label: "Tour", color: "#008f9c", icon: "🧭", matches: /tour|playa|excursi[oó]n|gu[ií]a|turismo/ },
+  { label: "Tienda", color: "#25864d", icon: "🛍️", matches: /tienda|comercio|bodega|mercado/ },
+  { label: "Mirador", color: "#d99b18", icon: "🏞️", matches: /mirador|atractivo|cultural|museo|plaza|parque/ },
+  { label: "Servicio", color: "#2875c7", icon: "🧰", matches: /servicio|transporte|taxi|colectivo/ },
+];
+
+function getCategory(location) {
+  const category = `${location.type ?? ""} ${location.categoria ?? ""} ${location.tipo_local ?? ""}`.toLowerCase();
+  return LOCAL_CATEGORIES.find(({ matches }) => matches.test(category))
+    ?? { label: "Otro local", color: "#087eaa", icon: "📍" };
+}
+
+function createCategoryIcon(category, isActive) {
+  return divIcon({
+    className: "local-map-div-icon",
+    html: `<span class="local-map-marker${isActive ? " is-active" : ""}" style="--marker-color:${category.color}"><span>${category.icon}</span></span>`,
+    iconSize: [40, 40],
+    iconAnchor: [20, 20],
+    popupAnchor: [0, -22],
+  });
+}
 
 function MapPositionController({ position, fitPositions, zoomToPosition = false }) {
   const map = useMap();
@@ -60,6 +86,7 @@ export default function RealMap({
   zoomToActiveLocation = false,
   showUserMarker = true,
   requestUserLocation = true,
+  showCategoryLegend = false,
   routeLine = [],
   onMapClick,
 }) {
@@ -142,29 +169,37 @@ export default function RealMap({
             const position = getLocationPosition(location);
             if (!position) return null;
             const isActive = activeLocation?.name === location.name;
-            const markerColor = location.kind === "start" ? "#16836f" : isActive ? "#e35d24" : "#087eaa";
+            const categoryInfo = location.kind === "start"
+              ? { label: "Inicio", color: "#16836f", icon: "🚩" }
+              : getCategory(location);
+            const category = location.type ?? location.categoria ?? location.tipo_local;
 
             return (
-              <CircleMarker
+              <Marker
                 key={location.name}
-                center={position}
-                radius={isActive ? 11 : 8}
-                pathOptions={{
-                  color: "#ffffff",
-                  weight: 2,
-                  fillColor: markerColor,
-                  fillOpacity: 1,
-                }}
+                position={position}
+                icon={createCategoryIcon(categoryInfo, isActive)}
                 eventHandlers={{ click: () => onSelectLocation(location) }}
               >
                 <Popup>
                   <strong>{location.name}</strong>
                   <br />
+                  {category && <>{category}<br /></>}
                   {location.address}
                 </Popup>
-              </CircleMarker>
+              </Marker>
             );
           })}
+          {showCategoryLegend && (
+            <div className="real-map-category-legend" aria-label="Leyenda de categorías" role="list">
+              {LOCAL_CATEGORIES.map(({ label, color, icon }) => (
+                <span key={label} role="listitem">
+                  <i style={{ backgroundColor: color }}>{icon}</i>
+                  {label}
+                </span>
+              ))}
+            </div>
+          )}
         </MapContainer>
       ) : (
         <div className="location-paused">

@@ -591,6 +591,7 @@ function Radar({ onAction, locations, localsLoadError }) {
             activeLocation={selectedLocal}
             onSelectLocation={(location) => location.isCommunityLocal && openLocal(location)}
             showToolbar={false}
+            showCategoryLegend
             locationEnabled={locationEnabled}
             onToggleLocation={toggleLocation}
           />
