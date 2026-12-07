@@ -8,6 +8,8 @@ import PerfilCuenta from "./PerfilCuenta";
 import { getLocalMenu, getPublicLocals } from "../services/localService";
 import { getPublicRoutes } from "../services/routeService";
 import { getDrivingRoute } from "../services/directionsService";
+import turimarLogo from "../assets/Turi.Mar.Logo.png";
+import locationPin from "../assets/location-pin.png";
 
 // Mensaje inicial que aparece en el estado del radar costero.
 const DEFAULT_NOTICE = "GPS sincronizado: Caleta & Malecón Miguel Grau";
@@ -529,7 +531,7 @@ function Radar({ onAction, locations, localsLoadError }) {
     <section className="radar-card">
       <div className="radar-header">
         <div className="radar-title">
-          <span className="radar-icon">◌</span>
+          <img className="radar-icon" src={locationPin} alt="Ubicación en el mapa" />
           <div>
             <h2>
               Mapa en Vivo de Turi-Mar
@@ -598,10 +600,7 @@ function Footer() {
       <div className="footer-grid">
         <div>
           <div className="footer-brand">
-            <span className="brand-mark">◒</span>
-            <strong>
-              Turi<span>-Mar</span>
-            </strong>
+            <img className="footer-brand-logo" src={turimarLogo} alt="Turi-Mar" />
           </div>
           <p>
             Tu compás inteligente para redescubrir la Bahía de Ferrol, las
@@ -878,10 +877,7 @@ export default function Dashboard({ onLogout, rutaData, routeError }) {
     <div className="turimar-page">
       <header className="topbar">
         <button className="brand">
-          <span className="brand-mark">◒</span>
-          <strong>
-            Turi<span>-Mar</span>
-          </strong>
+          <img className="topbar-brand-logo" src={turimarLogo} alt="Turi-Mar" />
         </button>
         <nav>
           <button

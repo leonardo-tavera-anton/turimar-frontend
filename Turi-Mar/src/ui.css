@@ -790,9 +790,11 @@ textarea:focus-visible {
 .radar-icon {
   width: 42px !important;
   height: 42px !important;
+  padding: 5px;
   border-radius: 14px !important;
   background: var(--sea-900) !important;
   color: #75d6f5 !important;
+  object-fit: contain;
 }
 
 .radar-title h2 {

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { supabase } from '../supabaseClient';
 import PelicanoAnimado from '../components/PelicanoAnimado';
 import ChalanaAnimada from '../components/ChalanaAnimada';
+import turimarLogo from '../assets/Turi.Mar.Logo.png';
 
 export default function TurimarLanding({ onLogin }) {
   const [isSignUp, setIsSignUp] = useState(false);
@@ -64,8 +65,7 @@ export default function TurimarLanding({ onLogin }) {
       <div className="landing-story md:w-7/12 p-8 md:p-16 flex flex-col justify-between bg-gradient-to-br from-blue-900 via-slate-900 to-slate-950">
         <div>
           <div className="landing-brand flex items-center space-x-2 mb-12">
-            <span className="bg-blue-600 px-3 py-1 rounded font-bold text-lg">TM</span>
-            <span className="text-xl font-semibold tracking-wide">Turi-Mar</span>
+            <img src={turimarLogo} alt="Turi-Mar" className="h-12 w-auto max-w-full object-contain" />
           </div>
           <p className="landing-eyebrow text-xs uppercase tracking-widest text-blue-400 mb-2 font-semibold">
             Turismo & Gastronomía Local

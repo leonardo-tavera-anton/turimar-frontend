@@ -140,6 +140,13 @@
   gap:9px;
   align-items:center
 }
+.topbar-brand-logo{
+  display:block;
+  width:auto;
+  height:36px;
+  max-width:160px;
+  object-fit:contain
+}
 .brand span:not(.brand-mark),.footer-brand span:not(.brand-mark){
   color:#0ba6e5
 }
@@ -595,6 +602,13 @@ footer{
   color:#fff;
   font-size:19px;
   margin-bottom:16px
+}
+.footer-brand-logo{
+  display:block;
+  width:auto;
+  height:32px;
+  max-width:150px;
+  object-fit:contain
 }
 .footer-grid h4{
   font-size:12px;
