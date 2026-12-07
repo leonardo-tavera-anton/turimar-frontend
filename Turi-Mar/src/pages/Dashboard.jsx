@@ -9,7 +9,18 @@ import { getLocalMenu, getPublicLocals } from "../services/localService";
 import { getPublicRoutes } from "../services/routeService";
 import { getDrivingRoute } from "../services/directionsService";
 import turimarLogo from "../assets/Turi.Mar.Logo.png";
+import routeMapIcon from "../assets/route-map-icon.svg";
+import exploreGlobeIcon from "../assets/explore-globe-icon.svg";
 import locationPin from "../assets/location-pin.png";
+import pelicanoImage from "../assets/Gemini_Generated_Pelicano.jpg";
+import cevicheriasImage from "../assets/Cevicherias_Cangrejo.jpg";
+import atractivosImage from "../assets/Atractivos_Lobo_Marino.jpg";
+import pasajesImage from "../assets/Pasajes_Gaviota.jpg";
+import playasImage from "../assets/Ruta_Playas_Delfin.jpg";
+import eventosImage from "../assets/Eventos_Pato.jpg";
+import hostalesImage from "../assets/Hostales_Tortuga.jpg";
+import puntosComidaImage from "../assets/Puntos_Comida_Nutria.jpg";
+import BeachFooter from "../components/BeachFooter";
 
 // Mensaje inicial que aparece en el estado del radar costero.
 const DEFAULT_NOTICE = "GPS sincronizado: Caleta & Malecón Miguel Grau";
@@ -18,7 +29,8 @@ const DEFAULT_NOTICE = "GPS sincronizado: Caleta & Malecón Miguel Grau";
 // Cada tarjeta abre la lista de lugares de su propia categoría.
 const guides = [
   {
-    icon: "🗺️",
+    image: pelicanoImage,
+    imageAlt: "Pelícano en una playa costera",
     tag: "Pelícano de Bahía",
     color: "blue",
     title: "Plan de Ruta",
@@ -27,6 +39,8 @@ const guides = [
     action: "Ver Rutas",
   },
   {
+    image: cevicheriasImage,
+    imageAlt: "Cangrejo chef en una cocina preparando ceviche",
     icon: "🦑",
     tag: "Cangrejo & Anchoveta",
     color: "orange",
@@ -36,6 +50,8 @@ const guides = [
     action: "Explorar",
   },
   {
+    image: atractivosImage,
+    imageAlt: "Lobo marino en la plaza de Chimbote",
     icon: "🏛️",
     tag: "Lobo Marino Costero",
     color: "indigo",
@@ -46,6 +62,8 @@ const guides = [
     action: "Explorar",
   },
   {
+    image: pasajesImage,
+    imageAlt: "Gaviota en una terminal de buses",
     icon: "🚌",
     tag: "Gaviota Gris Costera",
     color: "slate",
@@ -56,6 +74,8 @@ const guides = [
     action: "Calcular Rutas",
   },
   {
+    image: playasImage,
+    imageAlt: "Delfín en una playa de la costa",
     icon: "🏖️",
     tag: "Delfín Nariz Botella",
     color: "cyan",
@@ -65,6 +85,9 @@ const guides = [
     action: "Tours Costeros",
   },
   {
+    image: eventosImage,
+    imageClass: "guide-banner-eventos",
+    imageAlt: "Pato en una feria local",
     icon: "🎪",
     tag: "Piquero Camanay",
     color: "purple",
@@ -75,6 +98,9 @@ const guides = [
     action: "Calendario Local",
   },
   {
+    image: hostalesImage,
+    imageClass: "guide-banner-hostales",
+    imageAlt: "Tortuga descansando en una habitación de hotel",
     icon: "🏨",
     tag: "Tortuga Marina",
     color: "green",
@@ -85,6 +111,9 @@ const guides = [
     action: "Hostales",
   },
   {
+    image: puntosComidaImage,
+    imageClass: "guide-banner-puntos-comida",
+    imageAlt: "Nutria disfrutando comida marina en un restaurante",
     icon: "🍲",
     tag: "Nutria Marina",
     color: "red",
@@ -468,20 +497,27 @@ const resultFilters = {
 // Dashboard qué guía seleccionó el usuario.
 function GuideCard({ guide, onSelect }) {
   return (
-    <article className="guide-card">
-      <div className="guide-head">
-        <span className="guide-icon">{guide.icon}</span>
-        <span className={`guide-tag ${guide.color}`}>{guide.tag}</span>
-      </div>
+    <article className={`guide-card ${guide.image ? "guide-card-featured" : ""}`}>
+      {guide.image && (
+        <div className="guide-banner-frame">
+          <img className={`guide-banner ${guide.imageClass ?? ""}`} src={guide.image} alt={guide.imageAlt} />
+        </div>
+      )}
+      {!guide.image && (
+        <div className="guide-head">
+          <span className="guide-icon">{guide.icon}</span>
+          <span className={`guide-tag ${guide.color}`}>{guide.tag}</span>
+        </div>
+      )}
       <h3>{guide.title}</h3>
       <p>{guide.text}</p>
-      {guide.note && (
+      {guide.note && !guide.image && (
         <div className="guide-note">
           <strong>{guide.note}</strong>
           <span>{guide.noteText}</span>
         </div>
       )}
-      {guide.details && (
+      {guide.details && !guide.image && (
         <div className="guide-details">
           {guide.details.map((detail, index) => (
             <div key={detail}>
@@ -593,45 +629,152 @@ function Radar({ onAction, locations, localsLoadError }) {
   );
 }
 
-// Pie de página informativo del dashboard.
-function Footer() {
+const FULL_PALM_FRONDS = [
+  [-170, 130, 0.12], [-140, 150, 0.18], [-110, 120, 0.1], [-75, 110, 0.08],
+  [-40, 140, 0.15], [-10, 150, 0.25], [20, 140, 0.3], [50, 120, 0.35],
+  [165, 130, 0.25], [195, 120, 0.3],
+];
+
+const HANGING_PALM_FRONDS = [
+  [10, 170, 0.35], [25, 190, 0.3], [40, 175, 0.28],
+  [55, 150, 0.25], [70, 130, 0.22], [90, 110, 0.2],
+];
+
+function quadraticPoint(start, control, end, t) {
+  const inverse = 1 - t;
+  return {
+    x: inverse * inverse * start.x + 2 * inverse * t * control.x + t * t * end.x,
+    y: inverse * inverse * start.y + 2 * inverse * t * control.y + t * t * end.y,
+  };
+}
+
+function quadraticTangent(start, control, end, t) {
+  const x = 2 * (1 - t) * (control.x - start.x) + 2 * t * (end.x - control.x);
+  const y = 2 * (1 - t) * (control.y - start.y) + 2 * t * (end.y - control.y);
+  const length = Math.hypot(x, y) || 1;
+  return { x: x / length, y: y / length };
+}
+
+function PalmFrond({ center, angle, length, droop, dark }) {
+  const radians = angle * Math.PI / 180;
+  const direction = { x: Math.cos(radians), y: Math.sin(radians) };
+  const end = {
+    x: center.x + direction.x * length,
+    y: center.y + direction.y * length + droop * length,
+  };
+  const control = {
+    x: center.x + direction.x * length * 0.55,
+    y: center.y + direction.y * length * 0.55 - droop * length * 0.15,
+  };
+  const colors = dark ? ["#1f6b3b", "#2a7d45"] : ["#2f8a4f", "#3a9a5a"];
+  const leaflets = [[], []];
+
+  for (let index = 1; index <= 16; index += 1) {
+    const t = index / 17;
+    const point = quadraticPoint(center, control, end, t);
+    const tangent = quadraticTangent(center, control, end, t);
+    const normal = { x: -tangent.y, y: tangent.x };
+    const leafletLength = length * 0.2 * (1 - t * 0.55) + 5;
+
+    [1, -1].forEach((side) => {
+      const x = point.x + normal.x * side * leafletLength + tangent.x * leafletLength * 0.6;
+      const y = point.y + normal.y * side * leafletLength + tangent.y * leafletLength * 0.6;
+      leaflets[index % 2].push(`M${point.x} ${point.y}L${x} ${y}`);
+    });
+  }
+
   return (
-    <footer>
-      <div className="footer-grid">
-        <div>
-          <div className="footer-brand">
-            <img className="footer-brand-logo" src={turimarLogo} alt="Turi-Mar" />
-          </div>
-          <p>
-            Tu compás inteligente para redescubrir la Bahía de Ferrol, las
-            playas vírgenes de Nuevo Chimbote y la gastronomía marina de mayor
-            tradición en la costa de Áncash.
-          </p>
-        </div>
-        <div>
-          <h4>ENLACES ÚTILES</h4>
-          <a>Malecón Grau y Bahía El Ferrol</a>
-          <a>Plaza Mayor de Nuevo Chimbote</a>
-        </div>
-        <div>
-          <h4>CLIMA Y SEGURIDAD</h4>
-          <p>
-            🌊 <b>Mar y Viento Costero</b>
-            <br />
-            22°C · Vientos SSO 14 km/h
-          </p>
-        </div>
-        <div>
-          <h4>COMUNIDAD COSTERA</h4>
-          <p>
-            Comparte tus postales con <b>#TuriMar</b>.
-          </p>
-        </div>
-      </div>
-      <div className="copyright">
-        © 2026 Turi-Mar. Turismo Costero y Rutas de la Provincia del Santa.
-      </div>
-    </footer>
+    <g>
+      <path
+        d={`M${center.x} ${center.y} Q${control.x} ${control.y} ${end.x} ${end.y}`}
+        fill="none"
+        stroke="#3d6b2a"
+        strokeWidth="2.6"
+        strokeLinecap="round"
+      />
+      {leaflets.map((segments, index) => (
+        <path key={index} d={segments.join("")} fill="none" stroke={colors[index]} strokeWidth="2.2" strokeLinecap="round" />
+      ))}
+    </g>
+  );
+}
+
+function PalmTrunk() {
+  const base = { x: 170, y: 420 };
+  const control = { x: 200, y: 300 };
+  const crown = { x: 150, y: 150 };
+  const rings = [];
+
+  for (let index = 1; index <= 14; index += 1) {
+    const point = quadraticPoint(base, control, crown, index / 15);
+    const tangent = quadraticTangent(base, control, crown, index / 15);
+    const normal = { x: -tangent.y, y: tangent.x };
+    rings.push(
+      `M${point.x - normal.x * 8} ${point.y - normal.y * 8}L${point.x + normal.x * 8} ${point.y + normal.y * 8}`,
+    );
+  }
+
+  return (
+    <g>
+      <path
+        d={`M${base.x} ${base.y} Q${control.x} ${control.y} ${crown.x} ${crown.y}`}
+        fill="none"
+        stroke="#8a5a2b"
+        strokeWidth="14"
+        strokeLinecap="round"
+      />
+      <path d={rings.join("")} fill="none" stroke="#6b4423" strokeWidth="1.6" strokeLinecap="round" />
+    </g>
+  );
+}
+
+function CornerPalm({ corner }) {
+  const isHanging = corner.startsWith("t");
+  const isRight = corner.endsWith("r");
+  const viewWidth = isHanging ? 240 : 300;
+  const center = isHanging ? { x: 20, y: 20 } : { x: 150, y: 150 };
+  const fronds = isHanging ? HANGING_PALM_FRONDS : FULL_PALM_FRONDS;
+  const transform = isRight ? `translate(${viewWidth} 0) scale(-1 1)` : undefined;
+
+  return (
+    <svg
+      className={`palm-fixed palm-${corner}`}
+      viewBox={isHanging ? "0 0 240 220" : "0 0 300 420"}
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <g transform={transform} style={{ filter: "drop-shadow(6px 10px 6px rgba(11, 42, 74, 0.22))" }}>
+        {!isHanging && <PalmTrunk />}
+        {fronds.map(([angle, length, droop], index) => (
+          <PalmFrond
+            key={`${corner}-${index}`}
+            center={center}
+            angle={angle}
+            length={length}
+            droop={droop}
+            dark={index % (isHanging ? 2 : 3) === 0}
+          />
+        ))}
+        {!isHanging && (
+          <>
+            <circle cx="143" cy="162" r="6" fill="#5a3a1e" />
+            <circle cx="156" cy="166" r="6" fill="#5a3a1e" />
+          </>
+        )}
+      </g>
+    </svg>
+  );
+}
+
+function CornerPalms() {
+  return (
+    <>
+      <CornerPalm corner="tl" />
+      <CornerPalm corner="tr" />
+      <CornerPalm corner="bl" />
+      <CornerPalm corner="br" />
+    </>
   );
 }
 
@@ -875,11 +1018,15 @@ export default function Dashboard({ onLogout, rutaData, routeError }) {
     );
   return (
     <div className="turimar-page">
+      <CornerPalms />
       <header className="topbar">
         <button className="brand">
           <img className="topbar-brand-logo" src={turimarLogo} alt="Turi-Mar" />
         </button>
         <nav>
+          <button className="logout" onClick={onLogout}>
+            Salir
+          </button>
           <button
             className="routes"
             onClick={() => setSelectedGuide({ title: "Plan de Ruta" })}
@@ -901,9 +1048,6 @@ export default function Dashboard({ onLogout, rutaData, routeError }) {
               <button onClick={onLogout}>Cerrar sesión</button>
             </div>
           )}
-          <button className="logout" onClick={onLogout}>
-            Salir
-          </button>
         </nav>
       </header>
       <main className="content">
@@ -916,8 +1060,8 @@ export default function Dashboard({ onLogout, rutaData, routeError }) {
             </h1>
             <p>Encuentra sabores locales, rincones con historia y rutas hechas para disfrutar a tu ritmo.</p>
             <div className="dashboard-welcome-actions">
-              <button type="button" onClick={() => setSelectedGuide({ title: "Plan de Ruta" })}>Crear mi ruta <span>→</span></button>
-              <a href="#guides">Explorar guías</a>
+              <button type="button" onClick={() => setSelectedGuide({ title: "Plan de Ruta" })}>Crear mi ruta <img src={routeMapIcon} alt="" /></button>
+              <a href="#guides">Explorar guías <img src={exploreGlobeIcon} alt="" /></a>
             </div>
           </div>
           <div className="dashboard-welcome-art" aria-hidden="true">
@@ -930,7 +1074,6 @@ export default function Dashboard({ onLogout, rutaData, routeError }) {
         <section className="community-locals-section">
           <div className="section-title">
             <div><h2>Locales de la comunidad</h2><p>Descubre lugares publicados por sus dueños.</p></div>
-            <button type="button" onClick={() => setSelectedGuide({ title: "Locales de la comunidad" })}>Ver todos</button>
           </div>
           {localsLoadError && <p className="community-section-status">No se pudieron cargar los locales publicados.</p>}
           {!localsLoadError && communityLocals.length === 0 && <p className="community-section-status">Aún no hay locales publicados.</p>}
@@ -944,6 +1087,7 @@ export default function Dashboard({ onLogout, rutaData, routeError }) {
               </button>;
             })}
           </div>
+          <button className="community-locals-view-all" type="button" onClick={() => setSelectedGuide({ title: "Locales de la comunidad" })}>Ver todos</button>
         </section>
         <section className="public-routes-section">
           <div className="section-title"><div><h2>Rutas de la comunidad</h2><p>Recorridos compartidos por quienes conocen la bahía.</p></div></div>
@@ -997,7 +1141,7 @@ export default function Dashboard({ onLogout, rutaData, routeError }) {
           </div>
         </section>
       </main>
-      <Footer />
+      <BeachFooter />
     </div>
   );
 }

@@ -5,16 +5,23 @@ import { createLocal, createLocalDish, deleteLocal, getLocalMenu, getOwnerLocals
 import { reverseGeocode } from "../services/placeLookup";
 import { deleteUserRoute, getCachedUserRoutes, getRoutePoints, getUserRoutes } from "../services/routeService";
 import { getDrivingRoute } from "../services/directionsService";
+import BeachFooter from "../components/BeachFooter";
+import turimarLogo from "../assets/Turi.Mar.Logo.png";
+import backArrowIcon from "../assets/back-arrow.svg";
+import myRoutesIcon from "../assets/profile-my-routes.png";
+import myLocalsIcon from "../assets/profile-my-locals.png";
+import addLocalIcon from "../assets/profile-add-local.png";
+import settingsIcon from "../assets/profile-settings.png";
 
 const clientTabs = [
-  { id: "my-routes", icon: "⌁", label: "Mis rutas" },
-  { id: "settings", icon: "⚙", label: "Configuración" },
+  { id: "my-routes", icon: myRoutesIcon, label: "Mis rutas" },
+  { id: "settings", icon: settingsIcon, label: "Configuración" },
 ];
 const ownerTabs = [
-  { id: "my-routes", icon: "⌁", label: "Mis rutas" },
-  { id: "my-locals", icon: "🏪", label: "Mis locales" },
-  { id: "add-local", icon: "+", label: "Agregar local" },
-  { id: "settings", icon: "⚙", label: "Configuración" },
+  { id: "my-routes", icon: myRoutesIcon, label: "Mis rutas" },
+  { id: "my-locals", icon: myLocalsIcon, label: "Mis locales" },
+  { id: "add-local", icon: addLocalIcon, label: "Agregar local" },
+  { id: "settings", icon: settingsIcon, label: "Configuración" },
 ];
 
 const WEEKDAYS = [
@@ -535,12 +542,11 @@ export default function PerfilCuenta({ profile, onBack }) {
     <main className="fig-profile">
       <header className="fig-profile-bar">
         <div className="fig-brand">
-          <span>◒</span>
-          <strong>Turi<span>-Mar</span></strong>
+          <img className="fig-profile-brand-logo" src={turimarLogo} alt="Turi-Mar" />
           <i />
-          Mi Perfil
+          <strong className="fig-profile-title">Mi Perfil</strong>
         </div>
-        <button onClick={onBack}>← Volver</button>
+        <button onClick={onBack}><img src={backArrowIcon} alt="" />Volver</button>
       </header>
 
       <section className="fig-profile-hero">
@@ -589,7 +595,7 @@ export default function PerfilCuenta({ profile, onBack }) {
                 setMessage("");
               }}
             >
-              <span>{item.icon}</span>
+              <span className="fig-tab-icon"><img src={item.icon} alt="" /></span>
               {item.label}
             </button>
           ))}
@@ -952,6 +958,7 @@ export default function PerfilCuenta({ profile, onBack }) {
           </div>
         ) : null}
       </div>
+      <BeachFooter />
     </main>
   );
 }

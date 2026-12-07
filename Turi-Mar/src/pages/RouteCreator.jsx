@@ -4,6 +4,9 @@ import { supabase } from "../supabaseClient";
 import { cacheUserRoute, crearRutaComunidad } from "../services/routeService";
 import { identifyMapLocation } from "../services/placeLookup";
 import { getDrivingRoute } from "../services/directionsService";
+import BeachFooter from "../components/BeachFooter";
+import backArrowIcon from "../assets/back-arrow.svg";
+import turimarLogo from "../assets/Turi.Mar.Logo.png";
 
 const categories = [
   ["cultural", "Cultura y miradores"],
@@ -214,8 +217,12 @@ export default function RouteCreator({ onBack, routeError }) {
   return (
     <main className="route-create-page">
       <header className="route-create-header">
-        <button type="button" onClick={onBack}>← Volver</button>
-        <span>TURI-MAR / RUTAS</span>
+        <div className="route-create-brand">
+          <img src={turimarLogo} alt="Turi-Mar" />
+          <i />
+          <strong>Rutas</strong>
+        </div>
+        <button type="button" onClick={onBack}><img src={backArrowIcon} alt="" />Volver</button>
       </header>
 
       <div className="route-create-heading">
@@ -337,6 +344,7 @@ export default function RouteCreator({ onBack, routeError }) {
           {points.length < 2 && <small className="route-create-hint">Agrega dos paradas para habilitar la publicación.</small>}
         </section>
       </div>
+      <BeachFooter />
     </main>
   );
 }

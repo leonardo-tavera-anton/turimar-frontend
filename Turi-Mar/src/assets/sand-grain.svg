@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="480" viewBox="0 0 480 480">
+  <filter id="sand-grain" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feTurbulence
+      type="fractalNoise"
+      baseFrequency=".82"
+      numOctaves="4"
+      seed="18"
+      stitchTiles="stitch"
+    />
+    <feColorMatrix
+      type="matrix"
+      values="
+        .15 .05 .02 0 .56
+        .08 .12 .02 0 .42
+        .02 .04 .08 0 .27
+        .05 .05 .05 0 0"
+    />
+  </filter>
+  <rect width="480" height="480" filter="url(#sand-grain)" />
+</svg>

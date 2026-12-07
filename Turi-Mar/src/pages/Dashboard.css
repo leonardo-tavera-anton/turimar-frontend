@@ -113,12 +113,16 @@
   .destination-chip{left:10px!important;right:10px;max-width:calc(100% - 20px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 }
 .turimar-page{
+  position:relative;
+  isolation:isolate;
   min-height:100vh;
   background:#fff8f0;
   color:#061b37;
   font-size:12px
 }
 .topbar{
+  position:relative;
+  z-index:1;
   height:62px;
   background:#fff;
   border-bottom:1px solid #dce7f0;
@@ -197,9 +201,54 @@
   font-weight:500
 }
 .content{
+  position:relative;
+  z-index:1;
   max-width:1120px;
   margin:0 auto;
   padding:33px 24px 42px
+}
+.palm-fixed{
+  position:fixed;
+  z-index:0;
+  display:block;
+  pointer-events:none
+}
+.palm-bl,.palm-br{
+  width:300px;
+  height:420px;
+  bottom:-10px
+}
+.palm-bl{left:-30px}
+.palm-br{right:-30px}
+.palm-tl,.palm-tr{
+  width:240px;
+  height:220px;
+  top:-10px
+}
+.palm-tl{left:-10px}
+.palm-tr{right:-10px}
+.dashboard-beach{
+  position:relative;
+  z-index:1;
+  width:100%;
+  height:260px;
+  overflow:hidden;
+  line-height:0;
+  pointer-events:none
+}
+.dashboard-beach > svg:first-child{
+  display:block;
+  width:100%;
+  height:100%
+}
+@media(prefers-reduced-motion:no-preference){
+  .dashboard-beach-waves{
+    animation:dashboard-wave-drift 14s ease-in-out infinite alternate
+  }
+  @keyframes dashboard-wave-drift{
+    from{transform:translateX(0)}
+    to{transform:translateX(-24px)}
+  }
 }
 .radar-card{
   background:#fff;
@@ -495,6 +544,48 @@
   font-size:16px;
   line-height:18px
 }
+.guide-banner-frame{
+  width:calc(100% + 24px);
+  margin:-12px -12px 0;
+  aspect-ratio:3.2 / 1;
+  overflow:hidden;
+  border-radius:13px 13px 0 0;
+  align-self:stretch
+}
+.guide-banner{
+  display:block;
+  width:100%;
+  max-width:none;
+  height:100%;
+  object-fit:cover;
+  object-position:center 42%
+}
+.guide-banner-eventos{
+  object-position:center 42%;
+  transform:scale(1.3)
+}
+.guide-banner-hostales{
+  object-position:center 64%;
+  transform:scaleX(1.25);
+  transform-origin:center
+}
+.guide-banner-puntos-comida{
+  object-position:center 58%
+}
+.guide-card-featured{
+  min-height:300px;
+  padding:12px !important
+}
+.guide-card-featured h3{
+  margin:12px 0 8px;
+  text-align:center;
+  font-size:18px;
+  font-weight:800
+}
+.guide-card-featured p{
+  text-align:center;
+  font-size:11px
+}
 .guide-tag{
   color:#fff;
   border-radius:8px;
@@ -586,6 +677,8 @@
   color:#fff
 }
 footer{
+  position:relative;
+  z-index:1;
   background:#071b31;
   color:#a2bfd9;
   padding:38px max(24px,calc((100vw - 1120px)/2)) 20px
@@ -697,6 +790,15 @@ footer{
   gap:10px
 }
 
+}
+@media(max-width:640px){
+  .palm-bl,.palm-br{width:150px;height:210px}
+  .palm-tl,.palm-tr{width:120px;height:110px}
+  .palm-bl{left:-16px}
+  .palm-br{right:-16px}
+  .palm-tl{left:-6px}
+  .palm-tr{right:-6px}
+  .dashboard-beach{height:150px}
 }
 @media(max-width:460px){
   .guides-grid{
@@ -1039,9 +1141,11 @@ footer{
 .community-local-icon{display:grid;width:100%;height:100%;place-items:center;background:#e2f1ed;color:#236c65;font-size:28px}
 .community-locals-section{max-width:1440px;margin:0 auto 22px;padding:0 clamp(16px,3vw,36px)}
 .community-locals-section .section-title,.public-routes-section .section-title{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:12px}
+.community-locals-section .section-title{display:grid;grid-template-columns:1fr;justify-items:center;gap:0}
+.community-locals-section .section-title>div{text-align:center;grid-column:1}
 .community-locals-section .section-title h2,.public-routes-section .section-title h2{margin:0;color:#183b52;font-size:21px}
 .community-locals-section .section-title p,.public-routes-section .section-title p{margin:4px 0 0;color:#71838c;font-size:12px}
-.community-locals-section .section-title>button{border:0;background:transparent;color:#26777a;font-size:12px;font-weight:800;cursor:pointer}
+.community-locals-view-all{display:block;margin:14px auto 0;border:0;background:transparent;color:#26777a;font-size:12px;font-weight:800;cursor:pointer}
 .community-section-status{margin:0;padding:12px;border:1px solid #e2e9e9;background:#fff;color:#71838c;font-size:12px}
 .community-locals-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .community-local-card{display:flex;align-items:center;gap:10px;min-width:0;padding:9px;border:1px solid #dce5e5;border-radius:7px;background:#fff;text-align:left;cursor:pointer;transition:border-color .18s,transform .18s,box-shadow .18s}
