@@ -249,13 +249,31 @@
   width:100%;
   height:100%
 }
+.dashboard-beach-crab{
+  position:absolute;
+  z-index:2;
+  inset:0;
+  display:block;
+  width:100%;
+  height:100%;
+  pointer-events:none
+}
 @media(prefers-reduced-motion:no-preference){
-  .dashboard-beach-waves{
-    animation:dashboard-wave-drift 14s ease-in-out infinite alternate
+  .dashboard-wave-row{
+    animation:dashboard-wave-flow 9s ease-in-out infinite alternate;
+    will-change:transform
   }
-  @keyframes dashboard-wave-drift{
+  .dashboard-wave-row-two{
+    animation-duration:12s;
+    animation-delay:-4s
+  }
+  .dashboard-wave-row-three{
+    animation-duration:10s;
+    animation-delay:-7s
+  }
+  @keyframes dashboard-wave-flow{
     from{transform:translateX(0)}
-    to{transform:translateX(-24px)}
+    to{transform:translateX(-60px)}
   }
 }
 .radar-card{
