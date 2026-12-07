@@ -579,6 +579,9 @@
 .guide-banner-puntos-comida{
   object-position:center 58%
 }
+.guide-banner-community-locals{
+  object-position:center 38%
+}
 .guide-card-featured{
   min-height:300px;
   padding:12px !important

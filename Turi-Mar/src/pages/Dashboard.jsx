@@ -20,6 +20,7 @@ import playasImage from "../assets/Ruta_Playas_Delfin.jpg";
 import eventosImage from "../assets/Eventos_Pato.jpg";
 import hostalesImage from "../assets/Hostales_Tortuga.jpg";
 import puntosComidaImage from "../assets/Puntos_Comida_Nutria.jpg";
+import communityPelicansImage from "../assets/Gemini_Generate_4_Pelicanos.jpg";
 import BeachFooter from "../components/BeachFooter";
 
 // Mensaje inicial que aparece en el estado del radar costero.
@@ -124,6 +125,9 @@ const guides = [
     action: "Descubrir",
   },
   {
+    image: communityPelicansImage,
+    imageClass: "guide-banner-community-locals",
+    imageAlt: "Cuatro pelícanos viajeros en el malecón de Chimbote",
     icon: "⌖",
     tag: "Negocios de la comunidad",
     color: "cyan",

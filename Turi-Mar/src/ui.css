@@ -768,6 +768,10 @@ textarea:focus-visible {
   margin-bottom: 12px !important;
 }
 
+.public-routes-section {
+  margin-bottom: 12px !important;
+}
+
 .community-locals-section .section-title h2,
 .public-routes-section .section-title h2 {
   color: var(--sea-950) !important;
