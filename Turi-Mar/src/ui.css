@@ -3523,3 +3523,242 @@ footer {
     flex-basis: 26px;
   }
 }
+
+.fig-profile-content > .fig-my-routes,
+.fig-profile-content > .fig-owner-locals {
+  border: 1px solid #dce8f1 !important;
+  background: linear-gradient(160deg, #fff, #fbfdff) !important;
+  box-shadow: 0 12px 30px rgb(13 53 89 / 7%) !important;
+}
+
+.fig-profile-content .fig-section-title {
+  align-items: center;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #e6eef4;
+}
+
+.fig-panel-heading-copy {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+}
+
+.fig-panel-heading-copy h2 {
+  margin: 0 !important;
+  color: #0c3150 !important;
+  font-size: 22px !important;
+  font-weight: 800 !important;
+  letter-spacing: -.035em;
+}
+
+.fig-panel-intro {
+  max-width: 68ch;
+  margin: 0;
+  color: #647d92;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.fig-profile-content .fig-section-title > button {
+  flex: 0 0 auto;
+  transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
+}
+
+.fig-profile-content .fig-section-title > button:hover {
+  transform: translateY(-2px);
+  background: #edf7fc !important;
+  box-shadow: 0 5px 12px rgb(13 83 126 / 10%);
+}
+
+.fig-user-route {
+  position: relative;
+  overflow: hidden;
+  border-left: 4px solid #1687b5 !important;
+  background: linear-gradient(115deg, #fff, #fbfdff) !important;
+}
+
+.fig-user-route-heading {
+  align-items: center;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #eaf0f5;
+}
+
+.fig-user-route-meta span {
+  display: inline-flex;
+  min-height: 34px;
+  align-items: center;
+  border-color: #dceaf3;
+  background: #f3f8fc !important;
+  color: #315d7b !important;
+}
+
+.fig-user-route li {
+  border: 1px solid #e5edf3;
+  background: linear-gradient(115deg, #f8fbfd, #f2f7fa);
+}
+
+.fig-user-route-actions button,
+.fig-local-actions button,
+.fig-owner-actions button {
+  transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
+}
+
+.fig-user-route-actions button:hover:not(:disabled),
+.fig-local-actions button:hover:not(:disabled),
+.fig-owner-actions button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 5px 12px rgb(13 53 89 / 12%);
+}
+
+.fig-local-item {
+  border-left: 4px solid #25a797 !important;
+  background: linear-gradient(115deg, #fff, #fbfefd) !important;
+}
+
+.fig-local-copy > .fig-local-description {
+  color: #536f84 !important;
+}
+
+.fig-local-copy > .fig-local-extra {
+  color: #71879a !important;
+  font-size: 11px !important;
+}
+
+.fig-add-local {
+  border: 1px solid #dce8f1 !important;
+  background: linear-gradient(160deg, #fff, #fbfdff) !important;
+  box-shadow: 0 12px 30px rgb(13 53 89 / 7%) !important;
+}
+
+.fig-add-local .fig-owner-header {
+  align-items: flex-start;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #e6eef4;
+}
+
+.fig-add-local .fig-owner-header > span {
+  flex: 0 0 auto;
+  padding: 8px 12px;
+  border: 1px solid #f1dfba;
+  background: #fff8e9;
+  color: #8a641c;
+  font-size: 11px;
+}
+
+.fig-add-local .fig-owner-actions {
+  padding-top: 18px;
+  border-top: 1px solid #e6eef4;
+}
+
+.fig-account-settings > .fig-settings,
+.fig-account-settings > .fig-account-form {
+  border-top: 3px solid #1687b5 !important;
+  background: linear-gradient(160deg, #fff, #fbfdff) !important;
+  box-shadow: 0 12px 30px rgb(13 53 89 / 7%) !important;
+}
+
+.fig-account-settings .fig-settings > h2,
+.fig-account-form > h2 {
+  margin: 0 !important;
+  color: #0c3150 !important;
+  font-size: 19px !important;
+  font-weight: 800 !important;
+  letter-spacing: -.03em;
+  text-transform: none;
+}
+
+.fig-account-settings .fig-settings > .fig-panel-intro,
+.fig-account-form > .fig-panel-intro {
+  margin: -7px 0 7px;
+}
+
+.fig-setting-select .fig-setting-select-label {
+  display: inline-flex;
+  min-width: 112px;
+  align-items: center;
+  gap: 10px;
+  color: #294d68;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.fig-setting-select-label img {
+  display: block;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  object-fit: contain;
+}
+
+.fig-setting-select select {
+  min-height: 46px !important;
+  font-size: 14px !important;
+  font-weight: 750 !important;
+}
+
+.fig-toggle,
+.fig-setting-select {
+  border-bottom: 1px solid #eaf0f5;
+  transition: background .18s ease, padding .18s ease;
+}
+
+.fig-toggle:hover,
+.fig-setting-select:hover {
+  padding-right: 10px !important;
+  padding-left: 10px !important;
+  border-radius: 10px;
+  background: #f7fafc;
+}
+
+@media (max-width: 700px) {
+  .fig-profile-content .fig-section-title {
+    align-items: flex-start;
+  }
+
+  .fig-add-local .fig-owner-header {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .fig-add-local .fig-owner-header > span {
+    align-self: flex-start;
+  }
+}
+
+@media (max-width: 520px) {
+  .fig-panel-heading-copy h2 {
+    font-size: 19px !important;
+  }
+
+  .fig-panel-intro {
+    font-size: 12px;
+  }
+
+  .fig-profile-content .fig-section-title {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .fig-profile-content .fig-section-title > button {
+    width: 100%;
+  }
+
+  .fig-account-settings > .fig-settings,
+  .fig-account-settings > .fig-account-form,
+  .fig-profile-content > .fig-my-routes,
+  .fig-profile-content > .fig-owner-locals,
+  .fig-profile-content > .fig-add-local {
+    padding: 18px !important;
+  }
+
+  .fig-setting-select .fig-setting-select-label {
+    min-width: 100px;
+    font-size: 14px;
+  }
+
+  .fig-setting-select-label img {
+    width: 28px;
+    height: 28px;
+    flex-basis: 28px;
+  }
+}

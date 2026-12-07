@@ -12,6 +12,8 @@ import myRoutesIcon from "../assets/profile-my-routes.png";
 import myLocalsIcon from "../assets/profile-my-locals.png";
 import addLocalIcon from "../assets/profile-add-local.png";
 import settingsIcon from "../assets/profile-settings.png";
+import languageIcon from "../assets/profile-language.png";
+import currencyIcon from "../assets/profile-currency.png";
 
 const clientTabs = [
   { id: "my-routes", icon: myRoutesIcon, label: "Mis rutas" },
@@ -608,7 +610,10 @@ export default function PerfilCuenta({ profile, onBack }) {
         {tab === "my-routes" && (
           <section className="fig-box fig-my-routes">
             <div className="fig-section-title">
-              <h2>Mis rutas <small>({routes.length})</small></h2>
+              <div className="fig-panel-heading-copy">
+                <h2>Mis rutas <small>({routes.length})</small></h2>
+                <p className="fig-panel-intro">Revisa tus recorridos guardados, sus paradas y vuelve a seguirlos cuando quieras.</p>
+              </div>
               <button onClick={async () => {
                 setRoutesLoading(true);
                 setRoutesError("");
@@ -706,7 +711,10 @@ export default function PerfilCuenta({ profile, onBack }) {
         {role === "propietario" && tab === "my-locals" && (
           <section className="fig-owner-locals fig-box">
             <div className="fig-section-title">
-              <h2>{viewingLocal ? viewingLocal.nombre : <>Mis locales <small>({locals.length})</small></>}</h2>
+              <div className="fig-panel-heading-copy">
+                <h2>{viewingLocal ? viewingLocal.nombre : <>Mis locales <small>({locals.length})</small></>}</h2>
+                {!viewingLocal && <p className="fig-panel-intro">Administra la información, ubicación y presentación de tus espacios turísticos.</p>}
+              </div>
               {viewingLocal ? (
                 <button onClick={() => { setViewingLocal(null); setLocalDetailTab("details"); }}>← Mis locales</button>
               ) : <button onClick={() => { resetLocalForm(); setTab("add-local"); }}>＋ Agregar local</button>}
@@ -771,6 +779,9 @@ export default function PerfilCuenta({ profile, onBack }) {
                       <strong>{local.nombre ?? "Local sin nombre"}</strong>
                       <span className="fig-local-category">{formatCategoryLabel(local.categoria ?? local.tipo_local ?? "Local")}</span>
                       <small>{local.direccion ?? "Sin dirección"}</small>
+                      {local.descripcion && <small className="fig-local-description">{local.descripcion}</small>}
+                      {typeof local.horario === "string" && local.horario.trim() && <small className="fig-local-extra">Horario: {local.horario}</small>}
+                      {local.telefono && <small className="fig-local-extra">Teléfono: {local.telefono}</small>}
                     </div>
                     <div className="fig-local-actions">
                       <button className="fig-secondary" onClick={() => { setViewingLocal(local); setLocalDetailTab("details"); setMenuItems([]); setMenuError(""); }}>Ver local</button>
@@ -789,7 +800,10 @@ export default function PerfilCuenta({ profile, onBack }) {
         {role === "propietario" && tab === "add-local" && (
           <section className="fig-owner-card fig-add-local">
             <div className="fig-owner-header">
-              <h2>{editingLocalId ? "Editar local" : "Agregar local"}</h2>
+              <div className="fig-panel-heading-copy">
+                <h2>{editingLocalId ? "Editar local" : "Agregar local"}</h2>
+                <p className="fig-panel-intro">{editingLocalId ? "Actualiza los datos para mantener la ficha de tu local al día." : "Completa los datos para que las personas puedan conocer y encontrar tu local."}</p>
+              </div>
               <span>Ubicación requerida</span>
             </div>
               <div className="fig-owner-form">
@@ -941,6 +955,7 @@ export default function PerfilCuenta({ profile, onBack }) {
             />
             <form className="fig-box fig-account-form" onSubmit={saveAccount}>
               <h2>Datos de cuenta</h2>
+              <p className="fig-panel-intro">Mantén actualizados tus datos de acceso y contacto.</p>
               <label>
                 Nombre completo
                 <input required minLength={2} maxLength={100} autoComplete="name" value={accountForm.nombre} onChange={(event) => setAccountForm((current) => ({ ...current, nombre: event.target.value }))} />
@@ -971,6 +986,7 @@ function Settings({ settings, setSettings, save, saving }) {
   return (
     <section className="fig-box fig-settings">
       <h2>Privacidad y alertas</h2>
+      <p className="fig-panel-intro">Personaliza cómo Turi-Mar usa tu ubicación y qué avisos quieres recibir.</p>
       <Toggle
         label="Notificaciones push"
         hint="Eventos y nuevos lugares cercanos"
@@ -984,7 +1000,7 @@ function Settings({ settings, setSettings, save, saving }) {
         onClick={() => toggleSetting("gps")}
       />
       <label className="fig-setting-select">
-        <span>🌐　Idioma</span>
+        <span className="fig-setting-select-label"><img src={languageIcon} alt="" />Idioma</span>
         <select
           value={settings.language}
           onChange={(event) =>
@@ -996,7 +1012,7 @@ function Settings({ settings, setSettings, save, saving }) {
         </select>
       </label>
       <label className="fig-setting-select">
-        <span>🪙　Moneda</span>
+        <span className="fig-setting-select-label"><img src={currencyIcon} alt="" />Moneda</span>
         <select
           value={settings.currency}
           onChange={(event) =>
