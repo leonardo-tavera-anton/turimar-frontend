@@ -712,12 +712,7 @@ export default function PerfilCuenta({ profile, onBack, onProfileUpdated }) {
 
       <section className="fig-profile-hero">
         <div className="fig-profile-inner">
-<<<<<<< HEAD
-          <div className="fig-role-switch">
-            <button className={role === "cliente" ? "active" : ""} onClick={() => switchRole("cliente")}>{t("Cliente")}</button>
-            <button className={role === "propietario" ? "active" : ""} onClick={() => switchRole("propietario")}>{t("Propietario")}</button>
-=======
-          <div className="fig-role-switch" role="group" aria-label="Tipo de cuenta">
+          <div className="fig-role-switch" role="group" aria-label={t("Tipo de cuenta")}>
             {roleOptions.map((option) => (
               <button
                 key={option.id}
@@ -728,12 +723,11 @@ export default function PerfilCuenta({ profile, onBack, onProfileUpdated }) {
               >
                 <span className="fig-role-option-icon"><img src={option.icon} alt="" /></span>
                 <span className="fig-role-option-copy">
-                  <strong>{option.label}</strong>
-                  <small>{option.description}</small>
+                  <strong>{t(option.label)}</strong>
+                  <small>{t(option.description)}</small>
                 </span>
               </button>
             ))}
->>>>>>> ef2ee07b32cad39a514f642af48bb34c0a6a70e5
           </div>
           <div className="fig-identity">
             <div className="fig-avatar">
@@ -753,15 +747,6 @@ export default function PerfilCuenta({ profile, onBack, onProfileUpdated }) {
 
           <div className="fig-stats profile-real-stats">
             {[
-<<<<<<< HEAD
-              ["⌁", routesLoading ? "…" : String(routes.length), "Mis rutas"],
-              ...(role === "propietario" ? [["⌂", localsLoading ? "…" : String(locals.length), "Mis locales"]] : []),
-            ].map(([icon, count, label]) => (
-              <div key={label}>
-                <span>{icon}</span>
-                <strong>{count}</strong>
-                <small>{t(label)}</small>
-=======
               {
                 icon: routesStatIcon,
                 count: routesLoading ? "…" : String(routes.length),
@@ -779,10 +764,9 @@ export default function PerfilCuenta({ profile, onBack, onProfileUpdated }) {
                 <img className="fig-profile-stat-icon" src={icon} alt="" />
                 <span className="fig-profile-stat-copy">
                   <strong>{count}</strong>
-                  <small>{label}</small>
-                  <em>{description}</em>
+                  <small>{t(label)}</small>
+                  <em>{t(description)}</em>
                 </span>
->>>>>>> ef2ee07b32cad39a514f642af48bb34c0a6a70e5
               </div>
             ))}
           </div>
@@ -838,25 +822,19 @@ export default function PerfilCuenta({ profile, onBack, onProfileUpdated }) {
                 } finally {
                   setRoutesLoading(false);
                 }
-<<<<<<< HEAD
-              }} disabled={routesLoading}>{routesLoading ? t("Actualizando…") : t("Actualizar")}</button>
-            </div>
-            {routesLoading ? <p className="fig-empty">{t("Cargando tus rutas…")}</p> : null}
-=======
               }} disabled={routesLoading} aria-busy={routesLoading}>
                 <svg className={routesLoading ? "fig-route-refresh-icon is-spinning" : "fig-route-refresh-icon"} viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
                   <path d="M20 7v5h-5M4 17v-5h5m10-1a7 7 0 0 0-12-4L4 9m16 6-3 2a7 7 0 0 1-12-4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
-                <span>{routesLoading ? "Actualizando…" : "Actualizar rutas"}</span>
+                <span>{routesLoading ? t("Actualizando…") : t("Actualizar")}</span>
               </button>
             </div>
             {routesLoading && (
               <p className="fig-route-sync-status" role="status" aria-live="polite">
                 <span className="fig-route-spinner" aria-hidden="true" />
-                {routes.length ? "Sincronizando tus rutas guardadas…" : "Cargando tus rutas guardadas…"}
+                {t(routes.length ? "Sincronizando tus rutas guardadas…" : "Cargando tus rutas guardadas…")}
               </p>
             )}
->>>>>>> ef2ee07b32cad39a514f642af48bb34c0a6a70e5
             {routesError && <p className="fig-feedback fig-feedback-error" role="alert">{routesError}</p>}
             {!routesLoading && !routesError && routes.length === 0 && (
               <div className="fig-empty-state">
@@ -873,39 +851,24 @@ export default function PerfilCuenta({ profile, onBack, onProfileUpdated }) {
                 return (
                   <article className="fig-user-route" key={routeId ?? routeTitle} aria-label={`Ruta: ${routeTitle}`}>
                     <div className="fig-user-route-heading">
-<<<<<<< HEAD
-                      <div><span>{t("RUTA GUARDADA")}</span><h3>{routeTitle}</h3></div>
-                      <small>{t(categoryLabel)}</small>
-                    </div>
-                    {route.descripcion && (route.descripcion.length > 100 ? (
-                      <details className="fig-user-route-description">
-                        <summary>{t("Ver descripción completa")}</summary>
-                        <p>{route.descripcion}</p>
-                      </details>
-                    ) : <p>{route.descripcion}</p>)}
-                    <div className="fig-user-route-meta">
-                      {route.duracion_total_horas != null && <span>{route.duracion_total_horas} h</span>}
-                      {route.presupuesto_total_estimado != null && <span>S/ {Number(route.presupuesto_total_estimado).toFixed(2)}</span>}
-                      <span>{t("{count} paradas", { count: points.length })}</span>
-=======
                       <div className="fig-user-route-title">
                         <span className="fig-route-eyebrow">
                           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
                             <path d="M12 21s7-6.1 7-12a7 7 0 1 0-14 0c0 5.9 7 12 7 12Z" stroke="currentColor" strokeWidth="1.8" />
                             <circle cx="12" cy="9" r="2.2" stroke="currentColor" strokeWidth="1.8" />
                           </svg>
-                          Ruta guardada
+                          {t("RUTA GUARDADA")}
                         </span>
                         <h3>{routeTitle}</h3>
                       </div>
-                      <small className="fig-route-category">{categoryLabel}</small>
+                      <small className="fig-route-category">{t(categoryLabel)}</small>
                     </div>
                     {route.descripcion && (
                       <div className="fig-user-route-description">
-                        <span className="fig-route-section-label">Sobre este recorrido</span>
+                        <span className="fig-route-section-label">{t("Sobre este recorrido")}</span>
                         {route.descripcion.length > 150 ? (
                           <details>
-                            <summary>Leer descripción completa</summary>
+                            <summary>{t("Ver descripción completa")}</summary>
                             <p>{route.descripcion}</p>
                           </details>
                         ) : <p>{route.descripcion}</p>}
@@ -918,7 +881,7 @@ export default function PerfilCuenta({ profile, onBack, onProfileUpdated }) {
                             <circle cx="12" cy="12" r="8.5" stroke="currentColor" strokeWidth="1.8" />
                             <path d="M12 7v5l3 2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
                           </svg>
-                          <div><small>Duración estimada</small><strong>{route.duracion_total_horas} h</strong></div>
+                          <div><small>{t("Duración estimada")}</small><strong>{route.duracion_total_horas} h</strong></div>
                         </div>
                       )}
                       {route.presupuesto_total_estimado != null && (
@@ -928,36 +891,28 @@ export default function PerfilCuenta({ profile, onBack, onProfileUpdated }) {
                             <circle cx="12" cy="12" r="2.2" stroke="currentColor" strokeWidth="1.8" />
                             <path d="M7 9.5h.01M17 14.5h.01" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
                           </svg>
-                          <div><small>Presupuesto estimado</small><strong>S/ {Number(route.presupuesto_total_estimado).toFixed(2)}</strong></div>
+                          <div><small>{t("Presupuesto estimado")}</small><strong>S/ {Number(route.presupuesto_total_estimado).toFixed(2)}</strong></div>
                         </div>
                       )}
                       <div className="fig-route-metric">
                         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
                           <path d="M5 20V5m0 1h11l-2 3 2 3H5m0 0h14l-2 3 2 3H5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
                         </svg>
-                        <div><small>Puntos de visita</small><strong>{points.length} {points.length === 1 ? "parada" : "paradas"}</strong></div>
+                        <div><small>{t("Puntos de visita")}</small><strong>{points.length} {t(points.length === 1 ? "parada" : "paradas")}</strong></div>
                       </div>
->>>>>>> ef2ee07b32cad39a514f642af48bb34c0a6a70e5
                     </div>
                     {points.length > 0 ? (
-                      <section className="fig-user-route-stops" aria-label="Paradas del recorrido">
+                      <section className="fig-user-route-stops" aria-label={t("Paradas del recorrido")}>
                         <div className="fig-route-stops-heading">
-                          <h4>Paradas del recorrido</h4>
-                          <span>{points.length} {points.length === 1 ? "lugar" : "lugares"}</span>
+                          <h4>{t("Paradas del recorrido")}</h4>
+                          <span>{points.length} {t(points.length === 1 ? "lugar" : "lugares")}</span>
                         </div>
                         <ol>{points.map((point, index) => <li key={point.id ?? `${point.nombre}-${index}`}>{point.nombre ?? point.name ?? `Parada ${index + 1}`}</li>)}</ol>
                       </section>
                     ) : (
-                      <p className="fig-user-route-no-stops">Esta ruta todavía no tiene paradas registradas.</p>
+                      <p className="fig-user-route-no-stops">{t("Esta ruta todavía no tiene paradas registradas.")}</p>
                     )}
                     <div className="fig-user-route-actions">
-<<<<<<< HEAD
-                      <button className="fig-primary" onClick={() => followSavedRoute(route)} disabled={followLoadingId === routeId}>
-                        {followLoadingId === routeId ? t("Calculando desde tu ubicación…") : t("⌖ Seguir ruta")}
-                      </button>
-                      <button className="fig-danger" onClick={() => removeRoute(route)} disabled={deletingRouteId === routeId}>
-                        {deletingRouteId === routeId ? t("Eliminando…") : t("Eliminar ruta")}
-=======
                       <button className="fig-primary" onClick={() => followSavedRoute(route)} disabled={followLoadingId === routeId} aria-busy={followLoadingId === routeId}>
                         {followLoadingId === routeId ? (
                           <span className="fig-route-spinner" aria-hidden="true" />
@@ -967,7 +922,7 @@ export default function PerfilCuenta({ profile, onBack, onProfileUpdated }) {
                             <circle cx="12" cy="9" r="2.2" stroke="currentColor" strokeWidth="1.8" />
                           </svg>
                         )}
-                        <span>{followLoadingId === routeId ? "Preparando recorrido…" : "Seguir esta ruta"}</span>
+                        <span>{followLoadingId === routeId ? t("Calculando desde tu ubicación…") : t("Seguir esta ruta")}</span>
                       </button>
                       <button className="fig-danger" onClick={() => removeRoute(route)} disabled={deletingRouteId === routeId} aria-busy={deletingRouteId === routeId}>
                         {deletingRouteId === routeId ? (
@@ -977,8 +932,7 @@ export default function PerfilCuenta({ profile, onBack, onProfileUpdated }) {
                             <path d="M4 7h16m-10 4v6m4-6v6M6 7l1 13h10l1-13M9 7V4h6v3" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
                           </svg>
                         )}
-                        <span>{deletingRouteId === routeId ? "Eliminando…" : "Eliminar ruta"}</span>
->>>>>>> ef2ee07b32cad39a514f642af48bb34c0a6a70e5
+                        <span>{deletingRouteId === routeId ? t("Eliminando…") : t("Eliminar ruta")}</span>
                       </button>
                     </div>
                     {followError && String(followError.routeId) === String(routeId) && <p className="fig-feedback fig-feedback-error" role="alert">{followError.message}</p>}
@@ -1080,20 +1034,6 @@ export default function PerfilCuenta({ profile, onBack, onProfileUpdated }) {
                 {locals.map((local) => (
                   <article className="fig-local-item" key={local.id}>
                     <div className="fig-local-copy">
-<<<<<<< HEAD
-                      <strong>{local.nombre ?? t("Local sin nombre")}</strong>
-                      <span className="fig-local-category">{t(formatCategoryLabel(local.categoria ?? local.tipo_local ?? "Local"))}</span>
-                      <small>{local.direccion ?? t("Sin dirección")}</small>
-                      {local.descripcion && <small className="fig-local-description">{local.descripcion}</small>}
-                      {typeof local.horario === "string" && local.horario.trim() && <small className="fig-local-extra">{t("Horario:")} {local.horario}</small>}
-                      {local.telefono && <small className="fig-local-extra">{t("Teléfono:")} {local.telefono}</small>}
-                    </div>
-                    <div className="fig-local-actions">
-                      <button className="fig-secondary" onClick={() => { setViewingLocal(local); setLocalDetailTab("details"); setMenuItems([]); setMenuError(""); }}>{t("Ver local")}</button>
-                      <button className="fig-secondary" onClick={() => editLocal(local)}>{t("Editar")}</button>
-                      <button className="fig-danger" onClick={() => removeLocal(local)} disabled={deletingLocalId === local.id}>
-                        {deletingLocalId === local.id ? t("Eliminando…") : t("Eliminar")}
-=======
                       <div className="fig-local-card-heading">
                         <span className="fig-local-card-icon" aria-hidden="true">
                           <svg viewBox="0 0 24 24" fill="none">
@@ -1102,10 +1042,10 @@ export default function PerfilCuenta({ profile, onBack, onProfileUpdated }) {
                           </svg>
                         </span>
                         <div className="fig-local-card-title">
-                          <span className="fig-local-kicker"><span /> Local turístico</span>
-                          <strong>{local.nombre ?? "Local sin nombre"}</strong>
+                          <span className="fig-local-kicker"><span /> {t("Local turístico")}</span>
+                          <strong>{local.nombre ?? t("Local sin nombre")}</strong>
                         </div>
-                        <span className="fig-local-category">{formatCategoryLabel(local.categoria ?? local.tipo_local ?? "Local")}</span>
+                        <span className="fig-local-category">{t(formatCategoryLabel(local.categoria ?? local.tipo_local ?? "Local"))}</span>
                       </div>
                       <div className="fig-local-meta">
                         <div className="fig-local-meta-item fig-local-meta-wide">
@@ -1113,7 +1053,7 @@ export default function PerfilCuenta({ profile, onBack, onProfileUpdated }) {
                             <path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z" stroke="currentColor" strokeWidth="1.7" />
                             <circle cx="12" cy="10" r="2.2" stroke="currentColor" strokeWidth="1.7" />
                           </svg>
-                          <span>{local.direccion ?? "Sin dirección"}</span>
+                          <span>{local.direccion ?? t("Sin dirección")}</span>
                         </div>
                         {local.descripcion && (
                           <div className="fig-local-meta-item fig-local-meta-wide">
@@ -1129,7 +1069,7 @@ export default function PerfilCuenta({ profile, onBack, onProfileUpdated }) {
                               <circle cx="12" cy="12" r="8.5" stroke="currentColor" strokeWidth="1.7" />
                               <path d="M12 7v5l3 2" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
                             </svg>
-                            <span><small>Horario</small>{local.horario}</span>
+                            <span><small>{t("Horario")}</small>{local.horario}</span>
                           </div>
                         )}
                         {local.telefono && (
@@ -1137,7 +1077,7 @@ export default function PerfilCuenta({ profile, onBack, onProfileUpdated }) {
                             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
                               <path d="M7.2 3.8 10 7.5 8.3 9.7c1.1 2.3 2.9 4.1 5.2 5.2l2.2-1.7 3.7 2.8-.9 3.3c-.2.7-.9 1.2-1.6 1.1C9.4 19.5 4.5 14.6 3.6 7.1c-.1-.7.4-1.4 1.1-1.6l2.5-.7Z" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
                             </svg>
-                            <span><small>Teléfono</small>{local.telefono}</span>
+                            <span><small>{t("Teléfono")}</small>{local.telefono}</span>
                           </div>
                         )}
                       </div>
@@ -1148,14 +1088,14 @@ export default function PerfilCuenta({ profile, onBack, onProfileUpdated }) {
                           <path d="M2.8 12s3.2-6 9.2-6 9.2 6 9.2 6-3.2 6-9.2 6-9.2-6-9.2-6Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
                           <circle cx="12" cy="12" r="2.5" stroke="currentColor" strokeWidth="1.7" />
                         </svg>
-                        <span>Ver local</span>
+                        <span>{t("Ver local")}</span>
                       </button>
                       <button className="fig-secondary" onClick={() => editLocal(local)}>
                         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
                           <path d="m4 16.8-.8 4 4-.8L19 8.2 15.8 5 4 16.8Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
                           <path d="m13.8 7 3.2 3.2" stroke="currentColor" strokeWidth="1.7" />
                         </svg>
-                        <span>Editar</span>
+                        <span>{t("Editar")}</span>
                       </button>
                       <button className="fig-danger" onClick={() => removeLocal(local)} disabled={deletingLocalId === local.id} aria-busy={deletingLocalId === local.id}>
                         {deletingLocalId === local.id ? (
@@ -1165,8 +1105,7 @@ export default function PerfilCuenta({ profile, onBack, onProfileUpdated }) {
                             <path d="M4 7h16m-10 4v6m4-6v6M6 7l1 13h10l1-13M9 7V4h6v3" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
                           </svg>
                         )}
-                        <span>{deletingLocalId === local.id ? "Eliminando…" : "Eliminar"}</span>
->>>>>>> ef2ee07b32cad39a514f642af48bb34c0a6a70e5
+                        <span>{deletingLocalId === local.id ? t("Eliminando…") : t("Eliminar")}</span>
                       </button>
                     </div>
                   </article>
@@ -1222,17 +1161,10 @@ export default function PerfilCuenta({ profile, onBack, onProfileUpdated }) {
                     setLocalForm((current) => ({ ...current, imagen_url: "" }));
                   }}>{t("Quitar imagen")}</button>}
                 </div>
-<<<<<<< HEAD
-                <label>
+                <label className="full-width fig-local-address">
                   {t("Dirección")}
                   <input value={localForm.direccion} placeholder={t("Haz clic en el mapa para detectar la dirección")} onChange={(event) => { setLocalForm((current) => ({ ...current, direccion: event.target.value })); setAddressLookupStatus(""); }} />
                   {addressLookupStatus && <small className="fig-local-map-status" role="status">{t(addressLookupStatus)}</small>}
-=======
-                <label className="full-width fig-local-address">
-                  Dirección
-                  <input value={localForm.direccion} placeholder="Haz clic en el mapa para detectar la dirección" onChange={(event) => { setLocalForm((current) => ({ ...current, direccion: event.target.value })); setAddressLookupStatus(""); }} />
-                  {addressLookupStatus && <small className="fig-local-map-status" role="status">{addressLookupStatus}</small>}
->>>>>>> ef2ee07b32cad39a514f642af48bb34c0a6a70e5
                 </label>
                 <section className="full-width fig-schedule-field" aria-labelledby="local-hours-title">
                   <div className="fig-schedule-heading">
@@ -1290,25 +1222,11 @@ export default function PerfilCuenta({ profile, onBack, onProfileUpdated }) {
                     {formatWeeklySchedule(weeklySchedule, t) || t("Activa los días de atención para publicar un horario.")}
                   </p>
                 </section>
-<<<<<<< HEAD
-                <label>
-                  {t("Teléfono")}
-                  <input value={localForm.telefono} onChange={(event) => setLocalForm((current) => ({ ...current, telefono: event.target.value }))} />
-                </label>
-                <label>
-                  {t("Latitud")}
-                  <input type="number" step="any" value={localForm.latitud} onChange={(event) => setLocalForm((current) => ({ ...current, latitud: event.target.value }))} />
-                </label>
-                <label>
-                  {t("Longitud")}
-                  <input type="number" step="any" value={localForm.longitud} onChange={(event) => setLocalForm((current) => ({ ...current, longitud: event.target.value }))} />
-                </label>
-=======
                 <div className="full-width fig-local-contact-grid">
                   <section className="fig-local-phone-field" aria-labelledby="fig-local-phone-heading">
                     <div className="fig-local-phone-heading">
-                      <strong id="fig-local-phone-heading">Teléfonos de contacto</strong>
-                      <span>Elige el país de cada línea. Puedes registrar hasta 3 números.</span>
+                      <strong id="fig-local-phone-heading">{t("Teléfonos de contacto")}</strong>
+                      <span>{t("Elige el país de cada línea. Puedes registrar hasta 3 números.")}</span>
                     </div>
                     <div className="fig-local-phone-list">
                       {contactPhones.map((phone, index) => {
@@ -1320,13 +1238,13 @@ export default function PerfilCuenta({ profile, onBack, onProfileUpdated }) {
 
                         return (
                           <div className="fig-local-phone-entry" key={index}>
-                            <span className="fig-local-phone-entry-title">Número {index + 1}</span>
+                            <span className="fig-local-phone-entry-title">{t("Número {index}", { index: index + 1 })}</span>
                             <div className="fig-local-phone-inputs">
                               <label>
-                                País
+                                {t("País")}
                                 <select
                                   value={phone.country}
-                                  aria-label={`País del número ${index + 1}`}
+                                  aria-label={t("País del número {index}", { index: index + 1 })}
                                   onChange={(event) => {
                                     const country = event.target.value;
                                     setContactPhones((current) => current.map((item, itemIndex) => (
@@ -1343,7 +1261,7 @@ export default function PerfilCuenta({ profile, onBack, onProfileUpdated }) {
                                 </select>
                               </label>
                               <label>
-                                Número celular
+                                {t("Número celular")}
                                 <span className="fig-local-phone-number-control">
                                   <span className="fig-local-phone-prefix" aria-hidden="true">+{selectedCountry.callingCode}</span>
                                   <input
@@ -1352,8 +1270,8 @@ export default function PerfilCuenta({ profile, onBack, onProfileUpdated }) {
                                     pattern="[0-9]*"
                                     maxLength={maxDigits}
                                     value={phone.number}
-                                    placeholder={`Máximo ${maxDigits} dígitos`}
-                                    aria-label={`Número celular ${index + 1}`}
+                                    placeholder={t("Máximo {count} dígitos", { count: maxDigits })}
+                                    aria-label={t("Número celular {index}", { index: index + 1 })}
                                     aria-invalid={Boolean(phoneErrors[index])}
                                     aria-describedby={phoneErrors[index] ? errorId : undefined}
                                     onChange={(event) => {
@@ -1372,8 +1290,8 @@ export default function PerfilCuenta({ profile, onBack, onProfileUpdated }) {
                                 <button
                                   className="fig-local-phone-remove"
                                   type="button"
-                                  aria-label={`Quitar número ${index + 1}`}
-                                  title={`Quitar número ${index + 1}`}
+                                  aria-label={t("Quitar número {index}", { index: index + 1 })}
+                                  title={t("Quitar número {index}", { index: index + 1 })}
                                   onClick={() => {
                                     setContactPhones((current) => current.filter((_, itemIndex) => itemIndex !== index));
                                     setPhoneErrors((current) => current.filter((_, itemIndex) => itemIndex !== index));
@@ -1385,7 +1303,7 @@ export default function PerfilCuenta({ profile, onBack, onProfileUpdated }) {
                                 </button>
                               )}
                             </div>
-                            {phoneErrors[index] && <small className="fig-local-phone-error" id={errorId} role="alert">{phoneErrors[index]}</small>}
+                            {phoneErrors[index] && <small className="fig-local-phone-error" id={errorId} role="alert">{t(phoneErrors[index])}</small>}
                           </div>
                         );
                       })}
@@ -1402,20 +1320,19 @@ export default function PerfilCuenta({ profile, onBack, onProfileUpdated }) {
                         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
                           <path d="M12 5v14m-7-7h14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
                         </svg>
-                        Añadir otro número <span>({3 - contactPhones.length} disponibles)</span>
+                        {t("Añadir otro número ({count} disponibles)", { count: 3 - contactPhones.length })}
                       </button>
                     )}
                   </section>
                   <label>
-                    Latitud
+                    {t("Latitud")}
                     <input type="number" step="any" value={localForm.latitud} onChange={(event) => setLocalForm((current) => ({ ...current, latitud: event.target.value }))} />
                   </label>
                   <label>
-                    Longitud
+                    {t("Longitud")}
                     <input type="number" step="any" value={localForm.longitud} onChange={(event) => setLocalForm((current) => ({ ...current, longitud: event.target.value }))} />
                   </label>
                 </div>
->>>>>>> ef2ee07b32cad39a514f642af48bb34c0a6a70e5
                 <div className="fig-local-map-block full-width">
                   <div className="fig-local-map-heading">
                     <strong>{t("Marca la ubicación exacta")}</strong>
