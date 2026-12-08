@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import turimarLogo from "../assets/Turi.Mar.Logo.png";
 import crabWalkSprite from "../assets/crab-walk-sprite.png";
+import { useLanguage } from "../i18n";
 
 const CRAB_FRAME_COUNT = 127;
 const CRAB_COLUMNS = 8;
@@ -172,6 +173,7 @@ function BeachScene() {
 }
 
 export default function BeachFooter() {
+  const { t } = useLanguage();
   return (
     <>
       <BeachScene />
@@ -179,36 +181,34 @@ export default function BeachFooter() {
         <div className="footer-grid">
           <div>
             <div className="footer-brand">
-              <img className="footer-brand-logo" src={turimarLogo} alt="Turi-Mar" />
+              <img className="footer-brand-logo" src={turimarLogo} alt={t("Turi-Mar")} />
             </div>
             <p>
-              Tu compás inteligente para redescubrir la Bahía de Ferrol, las
-              playas vírgenes de Nuevo Chimbote y la gastronomía marina de mayor
-              tradición en la costa de Áncash.
+              {t("Tu compás inteligente para redescubrir la Bahía de Ferrol, las playas vírgenes de Nuevo Chimbote y la gastronomía marina de mayor tradición en la costa de Áncash.")}
             </p>
           </div>
           <div>
-            <h4>ENLACES ÚTILES</h4>
+            <h4>{t("ENLACES ÚTILES")}</h4>
             <a>Malecón Grau y Bahía El Ferrol</a>
             <a>Plaza Mayor de Nuevo Chimbote</a>
           </div>
           <div>
-            <h4>CLIMA Y SEGURIDAD</h4>
+            <h4>{t("CLIMA Y SEGURIDAD")}</h4>
             <p>
-              🌊 <b>Mar y Viento Costero</b>
+              🌊 <b>{t("Mar y Viento Costero")}</b>
               <br />
               22°C · Vientos SSO 14 km/h
             </p>
           </div>
           <div>
-            <h4>COMUNIDAD COSTERA</h4>
+            <h4>{t("COMUNIDAD COSTERA")}</h4>
             <p>
-              Comparte tus postales con <b>#TuriMar</b>.
+              {t("Comparte tus postales con")} <b>#TuriMar</b>.
             </p>
           </div>
         </div>
         <div className="copyright">
-          © 2026 Turi-Mar. Turismo Costero y Rutas de la Provincia del Santa.
+          © 2026 Turi-Mar. {t("Turismo Costero y Rutas de la Provincia del Santa.")}
         </div>
       </footer>
     </>

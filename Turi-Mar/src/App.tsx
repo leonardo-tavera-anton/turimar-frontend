@@ -4,6 +4,7 @@ import PersonalizaExperiencia from './pages/PersonalizaExperiencia'
 import TurimarLanding from './pages/TurimarLanding'
 import { supabase } from './supabaseClient'
 import { generarRutaIA } from './services/routeService'
+import { useLanguage } from './i18n'
 
 type ScreenState = 'landing' | 'personalize' | 'dashboard'
 
@@ -17,6 +18,7 @@ type RouteData = {
 }
 
 function App() {
+  const { setLanguage, t } = useLanguage()
   const [screen, setScreen] = useState<ScreenState>('landing')
   const [loading, setLoading] = useState(true)
   const [generatingRoute, setGeneratingRoute] = useState(false)
@@ -26,24 +28,29 @@ function App() {
   useEffect(() => {
     supabase.auth.getUser().then(({ data: { user } }) => {
       if (user) {
+        setLanguage(user.user_metadata?.turimar_settings?.language ?? 'es')
         const hasPersonalized = localStorage.getItem(`has_personalized_${user.id}`)
         setScreen(hasPersonalized ? 'dashboard' : 'personalize')
+      } else {
+        setLanguage('es')
       }
       setLoading(false)
     })
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       if (event === 'SIGNED_IN' && session?.user) {
+        setLanguage(session.user.user_metadata?.turimar_settings?.language ?? 'es')
         const hasPersonalized = localStorage.getItem(`has_personalized_${session.user.id}`)
         setScreen(hasPersonalized ? 'dashboard' : 'personalize')
       } else if (event === 'SIGNED_OUT') {
+        setLanguage('es')
         setScreen('landing')
       }
       setLoading(false)
     })
 
     return () => subscription.unsubscribe()
-  }, [])
+  }, [setLanguage])
 
   const completePersonalization = async (preferences = {}) => {
     const { data: { user } } = await supabase.auth.getUser()
@@ -58,7 +65,7 @@ function App() {
       const generatedRoute = await generarRutaIA(preferences)
       setRouteData(generatedRoute)
     } catch (error) {
-      setRouteError(error instanceof Error ? error.message : 'No se pudo generar la ruta')
+      setRouteError(error instanceof Error ? error.message : t('No se pudo generar la ruta'))
     } finally {
       setGeneratingRoute(false)
     }
@@ -83,7 +90,7 @@ function App() {
       <div className="app-loading-screen">
         <div className="app-loading-card">
           <span className="app-loading-mark">◒</span>
-          <p>Cargando Turi-Mar...</p>
+          <p>{t('Cargando Turi-Mar...')}</p>
           <span className="app-loading-track"><i /></span>
         </div>
       </div>
@@ -95,8 +102,8 @@ function App() {
       <div className="app-loading-screen">
         <div className="app-loading-card">
           <span className="app-loading-mark app-loading-spark">✦</span>
-          <p>Nuestra IA está diseñando tu ruta ideal...</p>
-          <small>Esto puede tardar unos segundos.</small>
+          <p>{t('Nuestra IA está diseñando tu ruta ideal...')}</p>
+          <small>{t('Esto puede tardar unos segundos.')}</small>
           <span className="app-loading-track"><i /></span>
         </div>
       </div>

@@ -1,5 +1,5 @@
 import { useState } from "react";
-
+import { useLanguage } from "../i18n";
 
 const FOOD_TAGS = [
   "Ceviche",
@@ -18,6 +18,7 @@ const COMPANIONS = [
 ];
 
 export default function PersonalizaExperiencia({ onContinue, onSkip }) {
+  const { t } = useLanguage();
   const [selectedFoods, setSelectedFoods] = useState([]);
   const [companion, setCompanion] = useState(null);
 
@@ -36,18 +37,17 @@ export default function PersonalizaExperiencia({ onContinue, onSkip }) {
   return (
     <div className="personalize-page min-h-screen w-full flex items-center justify-center bg-sky-50 px-5 py-10">
       <div className="personalize-card w-full max-w-xl bg-white rounded-2xl shadow-[0_20px_50px_rgba(20,60,90,0.08)] px-6 py-8 md:px-10 md:py-10">
-        <span className="personalize-step">TU VIAJE, A TU MANERA · 01 / 01</span>
+        <span className="personalize-step">{t("TU VIAJE, A TU MANERA · 01 / 01")}</span>
         <h1 className="text-2xl md:text-[1.7rem] font-extrabold text-slate-900 text-center">
-          Personaliza tu experiencia
+          {t("Personaliza tu experiencia")}
         </h1>
         <p className="mt-2 text-sm text-slate-500 text-center max-w-md mx-auto leading-relaxed">
-          Cuéntanos qué te gusta para recomendarte los mejores rincones,
-          huariques y rutas de Chimbote.
+          {t("Cuéntanos qué te gusta para recomendarte los mejores rincones, huariques y rutas de Chimbote.")}
         </p>
 
         <div className="mt-8">
           <p className="mb-3 text-[0.7rem] font-bold tracking-wide uppercase text-sky-700">
-            ¿Qué se te antoja probar?
+            {t("¿Qué se te antoja probar?")}
           </p>
           <div className="flex flex-wrap gap-2.5">
             {FOOD_TAGS.map((tag) => {
@@ -64,7 +64,7 @@ export default function PersonalizaExperiencia({ onContinue, onSkip }) {
                       : "bg-white border-slate-200 text-sky-700 hover:border-sky-300"
                   }`}
                 >
-                  {tag}
+                  {t(tag)}
                 </button>
               );
             })}
@@ -73,7 +73,7 @@ export default function PersonalizaExperiencia({ onContinue, onSkip }) {
 
         <div className="mt-8">
           <p className="mb-3 text-[0.7rem] font-bold tracking-wide uppercase text-sky-700">
-            ¿Con quién viajas?
+            {t("¿Con quién viajas?")}
           </p>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             {COMPANIONS.map(({ id, label, emoji }) => {
@@ -102,7 +102,7 @@ export default function PersonalizaExperiencia({ onContinue, onSkip }) {
                       active ? "text-sky-700" : "text-slate-700"
                     }`}
                   >
-                    {label}
+                    {t(label)}
                   </span>
                 </button>
               );
@@ -116,14 +116,14 @@ export default function PersonalizaExperiencia({ onContinue, onSkip }) {
             onClick={() => onSkip?.()}
             className="text-sm font-semibold text-slate-400 hover:text-slate-600"
           >
-            Saltar este paso
+            {t("Saltar este paso")}
           </button>
           <button
             type="button"
             onClick={handleContinue}
             className="px-6 py-3 rounded-full bg-rose-400 hover:bg-rose-500 text-white font-bold text-sm transition-colors"
           >
-            Continuar →
+            {t("Continuar →")}
           </button>
         </div>
       </div>

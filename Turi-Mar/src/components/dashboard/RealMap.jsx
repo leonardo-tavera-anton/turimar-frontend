@@ -11,6 +11,7 @@ import {
   ZoomControl,
 } from "react-leaflet";
 import { divIcon } from "leaflet";
+import { useLanguage } from "../../i18n";
 import "leaflet/dist/leaflet.css";
 
 const CHIMBOTE_CENTER = [-9.075, -78.594];
@@ -90,6 +91,7 @@ export default function RealMap({
   routeLine = [],
   onMapClick,
 }) {
+  const { t } = useLanguage();
   const [userPosition, setUserPosition] = useState(null);
   const [locationError, setLocationError] = useState("");
 
@@ -154,7 +156,7 @@ export default function RealMap({
               radius={9}
               pathOptions={{ color: "#ffffff", weight: 3, fillColor: "#087eaa", fillOpacity: 1 }}
             >
-              <Popup>Tu ubicación actual</Popup>
+              <Popup>{t("Tu ubicación actual")}</Popup>
             </CircleMarker>
           )}
 
@@ -184,18 +186,18 @@ export default function RealMap({
                 <Popup>
                   <strong>{location.name}</strong>
                   <br />
-                  {category && <>{category}<br /></>}
+                  {category && <>{t(category)}<br /></>}
                   {location.address}
                 </Popup>
               </Marker>
             );
           })}
           {showCategoryLegend && (
-            <div className="real-map-category-legend" aria-label="Leyenda de categorías" role="list">
+            <div className="real-map-category-legend" aria-label={t("Leyenda de categorías")} role="list">
               {LOCAL_CATEGORIES.map(({ label, color, icon }) => (
                 <span key={label} role="listitem">
                   <i style={{ backgroundColor: color }}>{icon}</i>
-                  {label}
+                  {t(label)}
                 </span>
               ))}
             </div>
@@ -205,19 +207,19 @@ export default function RealMap({
         <div className="location-paused">
           <div className="location-paused-icon">⌁</div>
           <div>
-            <strong>Ubicación en Pausa</strong>
-            <p>Explora la información de la bahía y activa tu GPS para navegar en vivo con tus rutas a pie o en combi.</p>
+            <strong>{t("Ubicación en Pausa")}</strong>
+            <p>{t("Explora la información de la bahía y activa tu GPS para navegar en vivo con tus rutas a pie o en combi.")}</p>
           </div>
-          <button onClick={onToggleLocation}>◉ Reactivar Navegación GPS</button>
+          <button onClick={onToggleLocation}>{t("◉ Reactivar Navegación GPS")}</button>
         </div>
       )}
       {showToolbar && (
         <div className="real-map-toolbar">
           <span className="real-map-destination">
-            ● Destino: {activeLocation?.name ?? "Selecciona un lugar"}
+            ● {t("Destino:")} {activeLocation?.name ?? t("Selecciona un lugar")}
           </span>
-          {locationError && <small>{locationError}</small>}
-          {!userPosition && !locationError && <small>Solicitando tu ubicación...</small>}
+          {locationError && <small>{t(locationError)}</small>}
+          {!userPosition && !locationError && <small>{t("Solicitando tu ubicación...")}</small>}
         </div>
       )}
     </div>

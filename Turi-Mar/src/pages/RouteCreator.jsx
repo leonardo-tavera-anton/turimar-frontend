@@ -4,6 +4,7 @@ import { supabase } from "../supabaseClient";
 import { cacheUserRoute, crearRutaComunidad } from "../services/routeService";
 import { identifyMapLocation } from "../services/placeLookup";
 import { getDrivingRoute } from "../services/directionsService";
+import { useLanguage } from "../i18n";
 import BeachFooter from "../components/BeachFooter";
 import backArrowIcon from "../assets/back-arrow.svg";
 import turimarLogo from "../assets/Turi.Mar.Logo.png";
@@ -24,6 +25,7 @@ const categories = [
 ];
 
 export default function RouteCreator({ onBack, routeError }) {
+  const { t } = useLanguage();
   const [title, setTitle] = useState("");
   const [titleLocked, setTitleLocked] = useState(false);
   const [category, setCategory] = useState("cultural");
@@ -84,13 +86,13 @@ export default function RouteCreator({ onBack, routeError }) {
   const mapLocations = [
     ...points.map((point, index) => ({
       name: point.name,
-      address: point.comment || `Parada ${index + 1}`,
+      address: point.comment || t("Parada {index}", { index: index + 1 }),
       latitude: point.latitude,
       longitude: point.longitude,
     })),
     ...(selectedPosition ? [{
-      name: stopName.trim() || "Nueva parada",
-      address: "Punto seleccionado",
+      name: stopName.trim() || t("Nueva parada"),
+      address: t("Punto seleccionado"),
       latitude: selectedPosition.latitude,
       longitude: selectedPosition.longitude,
     }] : []),
@@ -220,26 +222,26 @@ export default function RouteCreator({ onBack, routeError }) {
         <div className="route-create-brand">
           <img src={turimarLogo} alt="Turi-Mar" />
           <i />
-          <strong>Rutas</strong>
+          <strong>{t("Rutas")}</strong>
         </div>
-        <button type="button" onClick={onBack}><img src={backArrowIcon} alt="" />Volver</button>
+        <button type="button" onClick={onBack}><img src={backArrowIcon} alt="" />{t("Volver")}</button>
       </header>
 
       <div className="route-create-heading">
         <div>
-          <p>PLANIFICA TU RECORRIDO</p>
-          <h1>Crear ruta</h1>
-          <span>Selecciona los lugares que quieres visitar y ordénalos en el mapa.</span>
+          <p>{t("PLANIFICA TU RECORRIDO")}</p>
+          <h1>{t("Crear ruta")}</h1>
+          <span>{t("Selecciona los lugares que quieres visitar y ordénalos en el mapa.")}</span>
         </div>
-        <strong>{points.length} paradas</strong>
+        <strong>{t("{count} paradas", { count: points.length })}</strong>
       </div>
 
       <div className="route-create-layout">
-        <section className="route-create-map" aria-label="Mapa para seleccionar paradas">
-          <div className="route-create-map-label">CHIMBOTE · SELECCIONA UNA UBICACIÓN</div>
+        <section className="route-create-map" aria-label={t("Mapa para seleccionar paradas")}>
+          <div className="route-create-map-label">{t("CHIMBOTE · SELECCIONA UNA UBICACIÓN")}</div>
           {points.length > 1 && (
             <div className={`route-create-map-status ${routeCalculationError ? "error" : ""}`} role="status">
-              {routeCalculating ? "Trazando camino por calles…" : routeCalculationError || "Recorrido por calles listo"}
+              {routeCalculating ? t("Trazando camino por calles…") : t(routeCalculationError || "Recorrido por calles listo")}
             </div>
           )}
           <RealMap
@@ -253,64 +255,64 @@ export default function RouteCreator({ onBack, routeError }) {
           />
         </section>
 
-        <section className="route-create-form" aria-label="Datos de la ruta">
+        <section className="route-create-form" aria-label={t("Datos de la ruta")}>
           <label className="route-title-field">
-            Nombre de la ruta
+            {t("Nombre de la ruta")}
             <div className="route-title-control">
               <input
                 value={title}
                 onChange={(event) => setTitle(event.target.value)}
-                placeholder="Ej. Tarde junto a la bahía"
+                placeholder={t("Ej. Tarde junto a la bahía")}
                 maxLength={100}
                 disabled={titleLocked}
               />
               {titleLocked ? (
-                <button type="button" onClick={() => setTitleLocked(false)}>Modificar</button>
+                <button type="button" onClick={() => setTitleLocked(false)}>{t("Modificar")}</button>
               ) : (
-                <button type="button" onClick={() => title.trim() && setTitleLocked(true)} disabled={!title.trim()}>Fijar</button>
+                <button type="button" onClick={() => title.trim() && setTitleLocked(true)} disabled={!title.trim()}>{t("Fijar")}</button>
               )}
             </div>
           </label>
           <label>
-            Categoría
+            {t("Categoría")}
             <select value={category} onChange={(event) => setCategory(event.target.value)}>
-              {categories.map(([value, label]) => <option value={value} key={value}>{label}</option>)}
+              {categories.map(([value, label]) => <option value={value} key={value}>{t(label)}</option>)}
             </select>
           </label>
 
           <label className="route-owner-visibility">
             <input type="checkbox" checked={showOwnerName} onChange={(event) => setShowOwnerName(event.target.checked)} />
-            <span>Mostrar mi nombre como dueño de esta ruta</span>
+            <span>{t("Mostrar mi nombre como dueño de esta ruta")}</span>
           </label>
 
           <div className="route-create-stop-editor">
             <div className="route-create-section-title">
-              <strong>Nueva parada</strong>
-              <button type="button" onClick={useCurrentLocation}>Usar mi ubicación</button>
+              <strong>{t("Nueva parada")}</strong>
+              <button type="button" onClick={useCurrentLocation}>{t("Usar mi ubicación")}</button>
             </div>
-            <p>Haz clic en el mapa para marcarla.</p>
+            <p>{t("Haz clic en el mapa para marcarla.")}</p>
             <label>
-              Lugar
-              <input value={stopName} onChange={(event) => setStopName(event.target.value)} placeholder="Nombre del lugar" maxLength={100} />
+              {t("Lugar")}
+              <input value={stopName} onChange={(event) => setStopName(event.target.value)} placeholder={t("Nombre del lugar")} maxLength={100} />
             </label>
             <label>
-              Nota <small>(opcional)</small>
-              <input value={stopNote} onChange={(event) => setStopNote(event.target.value)} placeholder="Qué hacer o cómo llegar" maxLength={240} />
+              {t("Nota")} <small>{t("(opcional)")}</small>
+              <input value={stopNote} onChange={(event) => setStopNote(event.target.value)} placeholder={t("Qué hacer o cómo llegar")} maxLength={240} />
             </label>
             {selectedPosition && (
               <small className="route-create-coordinates">
                 {selectedPosition.latitude.toFixed(6)}, {selectedPosition.longitude.toFixed(6)}
               </small>
             )}
-            {lookingUpPlace && <p className="route-place-status" role="status">Buscando el lugar y restaurantes cercanos…</p>}
+            {lookingUpPlace && <p className="route-place-status" role="status">{t("Buscando el lugar y restaurantes cercanos…")}</p>}
             {detectedPlace && (
               <p className="route-place-detected">
-                Lugar detectado: <strong>{detectedPlace.name}</strong>
+                {t("Lugar detectado:")} <strong>{detectedPlace.name}</strong>
               </p>
             )}
             {nearbyPlaces.length > 0 && (
               <div className="route-nearby-list">
-                <strong>Restaurantes cercanos</strong>
+                <strong>{t("Restaurantes cercanos")}</strong>
                 {nearbyPlaces.map((place) => (
                   <button type="button" key={place.id} onClick={() => chooseNearbyPlace(place)}>
                     <span><b>{place.name}</b><small>{place.address || place.type}</small></span>
@@ -319,29 +321,29 @@ export default function RouteCreator({ onBack, routeError }) {
                 ))}
               </div>
             )}
-            <button type="button" className="route-add-stop" onClick={addPoint}>＋ Añadir parada</button>
+            <button type="button" className="route-add-stop" onClick={addPoint}>{t("＋ Añadir parada")}</button>
           </div>
 
           <div className="route-create-stops">
             <div className="route-create-section-title">
-              <strong>Paradas</strong>
-              <span>{points.length} / 2 mín.</span>
+              <strong>{t("Paradas")}</strong>
+              <span>{points.length}{t(" / 2 mín.")}</span>
             </div>
             {points.length ? points.map((point, index) => (
               <div className="route-create-stop" key={`${point.latitude}-${point.longitude}-${index}`}>
                 <b>{String(index + 1).padStart(2, "0")}</b>
                 <div><strong>{point.name}</strong><small>{point.latitude.toFixed(5)}, {point.longitude.toFixed(5)}</small></div>
-                <button type="button" aria-label={`Quitar ${point.name}`} onClick={() => setPoints((current) => current.filter((_, pointIndex) => pointIndex !== index))}>×</button>
+                <button type="button" aria-label={t("Quitar {place}", { place: point.name })} onClick={() => setPoints((current) => current.filter((_, pointIndex) => pointIndex !== index))}>×</button>
               </div>
-            )) : <p className="route-create-empty">Aún no agregaste paradas.</p>}
+            )) : <p className="route-create-empty">{t("Aún no agregaste paradas.")}</p>}
           </div>
 
           {(feedback || routeError) && <p className="route-create-feedback" role="status">{feedback || routeError}</p>}
           <button type="button" className="route-publish" onClick={publishRoute} disabled={saving || routeCalculating || Boolean(routeCalculationError) || roadGeometry.length < 2 || points.length < 2 || !titleLocked}>
-            {saving ? "Publicando…" : "Publicar ruta"}
+            {saving ? t("Publicando…") : t("Publicar ruta")}
           </button>
-          {!titleLocked && <small className="route-create-hint">Fija el nombre de la ruta para continuar.</small>}
-          {points.length < 2 && <small className="route-create-hint">Agrega dos paradas para habilitar la publicación.</small>}
+          {!titleLocked && <small className="route-create-hint">{t("Fija el nombre de la ruta para continuar.")}</small>}
+          {points.length < 2 && <small className="route-create-hint">{t("Agrega dos paradas para habilitar la publicación.")}</small>}
         </section>
       </div>
       <BeachFooter />

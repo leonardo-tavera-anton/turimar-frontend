@@ -5,6 +5,7 @@ import { createLocal, createLocalDish, deleteLocal, getLocalMenu, getOwnerLocals
 import { reverseGeocode } from "../services/placeLookup";
 import { deleteUserRoute, getCachedUserRoutes, getRoutePoints, getUserRoutes } from "../services/routeService";
 import { getDrivingRoute } from "../services/directionsService";
+import { languageOptions, normalizeLanguage, useLanguage } from "../i18n";
 import BeachFooter from "../components/BeachFooter";
 import turimarLogo from "../assets/Turi.Mar.Logo.png";
 import backArrowIcon from "../assets/back-arrow.svg";
@@ -66,10 +67,10 @@ function parseWeeklySchedule(value = "") {
   return foundSchedule ? parsed : null;
 }
 
-function formatWeeklySchedule(schedule) {
+function formatWeeklySchedule(schedule, t = (value) => value) {
   return WEEKDAYS
     .filter(({ id }) => schedule[id].open)
-    .map(({ id, shortLabel }) => `${shortLabel}: ${schedule[id].opensAt}–${schedule[id].closesAt}`)
+    .map(({ id, shortLabel }) => `${t(shortLabel)}: ${schedule[id].opensAt}–${schedule[id].closesAt}`)
     .join(" · ");
 }
 
@@ -84,6 +85,7 @@ function formatCategoryLabel(category) {
 
 // Perfil con rutas, locales del propietario y configuración de la cuenta.
 export default function PerfilCuenta({ profile, onBack, onProfileUpdated }) {
+  const { language, t } = useLanguage();
   const [displayName, setDisplayName] = useState(profile?.user_metadata?.full_name || profile?.email?.split("@")[0] || "Usuario Turi-Mar");
   const name = displayName;
   const initials = name.split(/\s+/).map((part) => part[0]).slice(0, 2).join("").toUpperCase();
@@ -138,12 +140,15 @@ export default function PerfilCuenta({ profile, onBack, onProfileUpdated }) {
   const [settings, setSettings] = useState(() => ({
     push: true,
     gps: true,
-    language: "Español",
     currency: "Soles (PEN)",
     ...profile?.user_metadata?.turimar_settings,
+    language: normalizeLanguage(profile?.user_metadata?.turimar_settings?.language),
   }));
   const [message, setMessage] = useState("");
   const [saving, setSaving] = useState(false);
+  useEffect(() => {
+    setSettings((current) => ({ ...current, language }));
+  }, [language]);
   useEffect(() => {
     if (!profileImagePreview.startsWith("blob:")) return undefined;
     return () => URL.revokeObjectURL(profileImagePreview);
@@ -229,13 +234,14 @@ export default function PerfilCuenta({ profile, onBack, onProfileUpdated }) {
     return () => { active = false; };
   }, [viewingLocal?.id, localDetailTab]);
   const memberSince = useMemo(() => {
-    if (!profile?.created_at) return "Sin fecha registrada";
+    if (!profile?.created_at) return t("Sin fecha registrada");
 
-    return new Date(profile.created_at).toLocaleDateString("es-PE", {
+    const locale = language === "en" ? "en-US" : "es-PE";
+    return new Date(profile.created_at).toLocaleDateString(locale, {
       month: "long",
       year: "numeric",
     });
-  }, [profile?.created_at]);
+  }, [profile?.created_at, language, t]);
 
   // Persiste los metadatos del perfil y comunica errores o éxito en la interfaz.
   const persist = async (metadata, success) => {
@@ -605,29 +611,29 @@ export default function PerfilCuenta({ profile, onBack, onProfileUpdated }) {
         <div className="fig-brand">
           <img className="fig-profile-brand-logo" src={turimarLogo} alt="Turi-Mar" />
           <i />
-          <strong className="fig-profile-title">Mi Perfil</strong>
+          <strong className="fig-profile-title">{t("Mi Perfil")}</strong>
         </div>
-        <button onClick={onBack}><img src={backArrowIcon} alt="" />Volver</button>
+        <button onClick={onBack}><img src={backArrowIcon} alt="" />{t("Volver")}</button>
       </header>
 
       <section className="fig-profile-hero">
         <div className="fig-profile-inner">
           <div className="fig-role-switch">
-            <button className={role === "cliente" ? "active" : ""} onClick={() => switchRole("cliente")}>Cliente</button>
-            <button className={role === "propietario" ? "active" : ""} onClick={() => switchRole("propietario")}>Propietario</button>
+            <button className={role === "cliente" ? "active" : ""} onClick={() => switchRole("cliente")}>{t("Cliente")}</button>
+            <button className={role === "propietario" ? "active" : ""} onClick={() => switchRole("propietario")}>{t("Propietario")}</button>
           </div>
           <div className="fig-identity">
             <div className="fig-avatar">
               {profileImagePreview
-                ? <img className="fig-avatar-image" src={profileImagePreview} alt={`Foto de perfil de ${name}`} />
+                ? <img className="fig-avatar-image" src={profileImagePreview} alt={t("Foto de perfil de {name}", { name })} />
                 : initials}
             </div>
             <div className="fig-identity-copy">
               <h1>{name}</h1>
               {profile?.email && <a>@{profile.email.split("@")[0].toLowerCase()}</a>}
               <p>
-                Miembro desde {memberSince} ·
-                <em>{role === "propietario" ? "Dueño de Local" : "Turista Explorador"}</em>
+                {t("Miembro desde")} {memberSince} ·
+                <em>{t(role === "propietario" ? "Dueño de Local" : "Turista Explorador")}</em>
               </p>
             </div>
           </div>
@@ -640,7 +646,7 @@ export default function PerfilCuenta({ profile, onBack, onProfileUpdated }) {
               <div key={label}>
                 <span>{icon}</span>
                 <strong>{count}</strong>
-                <small>{label}</small>
+                <small>{t(label)}</small>
               </div>
             ))}
           </div>
@@ -648,7 +654,7 @@ export default function PerfilCuenta({ profile, onBack, onProfileUpdated }) {
       </section>
 
       <div className="fig-profile-content">
-        <nav className="fig-tabs" aria-label="Secciones del perfil">
+        <nav className="fig-tabs" aria-label={t("Secciones del perfil")}>
           {tabs.map((item) => (
             <button
               key={item.id}
@@ -659,21 +665,21 @@ export default function PerfilCuenta({ profile, onBack, onProfileUpdated }) {
               }}
             >
               <span className="fig-tab-icon"><img src={item.icon} alt="" /></span>
-              {item.label}
+              {t(item.label)}
             </button>
           ))}
         </nav>
 
         {message && (
-          <p className={`fig-feedback ${message.toLowerCase().startsWith("no se pudo") || message.toLowerCase().startsWith("no se pudieron") ? "fig-feedback-error" : ""}`} role="status">{message}</p>
+          <p className={`fig-feedback ${message.toLowerCase().startsWith("no se pudo") || message.toLowerCase().startsWith("no se pudieron") ? "fig-feedback-error" : ""}`} role="status">{t(message)}</p>
         )}
 
         {tab === "my-routes" && (
           <section className="fig-box fig-my-routes">
             <div className="fig-section-title">
               <div className="fig-panel-heading-copy">
-                <h2>Mis rutas <small>({routes.length})</small></h2>
-                <p className="fig-panel-intro">Revisa tus recorridos guardados, sus paradas y vuelve a seguirlos cuando quieras.</p>
+                <h2>{t("Mis rutas")} <small>({routes.length})</small></h2>
+                <p className="fig-panel-intro">{t("Revisa tus recorridos guardados, sus paradas y vuelve a seguirlos cuando quieras.")}</p>
               </div>
               <button onClick={async () => {
                 setRoutesLoading(true);
@@ -696,14 +702,14 @@ export default function PerfilCuenta({ profile, onBack, onProfileUpdated }) {
                 } finally {
                   setRoutesLoading(false);
                 }
-              }} disabled={routesLoading}>{routesLoading ? "Actualizando…" : "Actualizar"}</button>
+              }} disabled={routesLoading}>{routesLoading ? t("Actualizando…") : t("Actualizar")}</button>
             </div>
-            {routesLoading ? <p className="fig-empty">Cargando tus rutas…</p> : null}
+            {routesLoading ? <p className="fig-empty">{t("Cargando tus rutas…")}</p> : null}
             {routesError && <p className="fig-feedback fig-feedback-error" role="alert">{routesError}</p>}
             {!routesLoading && !routesError && routes.length === 0 && (
               <div className="fig-empty-state">
-                <strong>Aún no aparecen rutas en tu perfil</strong>
-                <p>Las rutas creadas con esta cuenta se mostrarán aquí cuando el backend las devuelva.</p>
+                <strong>{t("Aún no aparecen rutas en tu perfil")}</strong>
+                <p>{t("Las rutas creadas con esta cuenta se mostrarán aquí cuando el backend las devuelva.")}</p>
               </div>
             )}
             <div className="fig-user-route-list">
@@ -715,27 +721,27 @@ export default function PerfilCuenta({ profile, onBack, onProfileUpdated }) {
                 return (
                   <article className="fig-user-route" key={routeId ?? routeTitle}>
                     <div className="fig-user-route-heading">
-                      <div><span>RUTA GUARDADA</span><h3>{routeTitle}</h3></div>
-                      <small>{categoryLabel}</small>
+                      <div><span>{t("RUTA GUARDADA")}</span><h3>{routeTitle}</h3></div>
+                      <small>{t(categoryLabel)}</small>
                     </div>
                     {route.descripcion && (route.descripcion.length > 100 ? (
                       <details className="fig-user-route-description">
-                        <summary>Ver descripción completa</summary>
+                        <summary>{t("Ver descripción completa")}</summary>
                         <p>{route.descripcion}</p>
                       </details>
                     ) : <p>{route.descripcion}</p>)}
                     <div className="fig-user-route-meta">
                       {route.duracion_total_horas != null && <span>{route.duracion_total_horas} h</span>}
                       {route.presupuesto_total_estimado != null && <span>S/ {Number(route.presupuesto_total_estimado).toFixed(2)}</span>}
-                      <span>{points.length} paradas</span>
+                      <span>{t("{count} paradas", { count: points.length })}</span>
                     </div>
                     {points.length > 0 && <ol>{points.map((point, index) => <li key={point.id ?? `${point.nombre}-${index}`}>{point.nombre ?? point.name ?? `Parada ${index + 1}`}</li>)}</ol>}
                     <div className="fig-user-route-actions">
                       <button className="fig-primary" onClick={() => followSavedRoute(route)} disabled={followLoadingId === routeId}>
-                        {followLoadingId === routeId ? "Calculando desde tu ubicación…" : "⌖ Seguir ruta"}
+                        {followLoadingId === routeId ? t("Calculando desde tu ubicación…") : t("⌖ Seguir ruta")}
                       </button>
                       <button className="fig-danger" onClick={() => removeRoute(route)} disabled={deletingRouteId === routeId}>
-                        {deletingRouteId === routeId ? "Eliminando…" : "Eliminar ruta"}
+                        {deletingRouteId === routeId ? t("Eliminando…") : t("Eliminar ruta")}
                       </button>
                     </div>
                     {followError && <p className="fig-feedback fig-feedback-error" role="alert">{followError}</p>}
@@ -745,7 +751,7 @@ export default function PerfilCuenta({ profile, onBack, onProfileUpdated }) {
                           <RealMap
                             locations={followingRoute.stops.map((stop, index) => ({
                               ...stop,
-                              address: index === 0 ? "Punto de partida" : `Parada ${index}`,
+                              address: index === 0 ? t("Punto de partida") : t("Parada {index}", { index }),
                               kind: index === 0 ? "start" : "destination",
                             }))}
                             routeLine={followingRoute.coordinates}
@@ -757,8 +763,8 @@ export default function PerfilCuenta({ profile, onBack, onProfileUpdated }) {
                         </div>
                         <div className="fig-follow-route-summary">
                           <strong>{(followingRoute.distanceMeters / 1000).toFixed(1)} km</strong>
-                          <strong>{Math.max(1, Math.round(followingRoute.durationSeconds / 60))} min aprox.</strong>
-                          <button className="fig-secondary" onClick={() => setFollowingRoute(null)}>Cerrar recorrido</button>
+                          <strong>{t("{count} min aprox.", { count: Math.max(1, Math.round(followingRoute.durationSeconds / 60)) })}</strong>
+                          <button className="fig-secondary" onClick={() => setFollowingRoute(null)}>{t("Cerrar recorrido")}</button>
                         </div>
                       </div>
                     )}
@@ -773,88 +779,88 @@ export default function PerfilCuenta({ profile, onBack, onProfileUpdated }) {
           <section className="fig-owner-locals fig-box">
             <div className="fig-section-title">
               <div className="fig-panel-heading-copy">
-                <h2>{viewingLocal ? viewingLocal.nombre : <>Mis locales <small>({locals.length})</small></>}</h2>
-                {!viewingLocal && <p className="fig-panel-intro">Administra la información, ubicación y presentación de tus espacios turísticos.</p>}
+                <h2>{viewingLocal ? viewingLocal.nombre : <>{t("Mis locales")} <small>({locals.length})</small></>}</h2>
+                {!viewingLocal && <p className="fig-panel-intro">{t("Administra la información, ubicación y presentación de tus espacios turísticos.")}</p>}
               </div>
               {viewingLocal ? (
-                <button onClick={() => { setViewingLocal(null); setLocalDetailTab("details"); }}>← Mis locales</button>
-              ) : <button onClick={() => { resetLocalForm(); setTab("add-local"); }}>＋ Agregar local</button>}
+                <button onClick={() => { setViewingLocal(null); setLocalDetailTab("details"); }}>{t("← Mis locales")}</button>
+              ) : <button onClick={() => { resetLocalForm(); setTab("add-local"); }}>{t("＋ Agregar local")}</button>}
             </div>
             {viewingLocal ? (
               <>
-                <nav className="fig-local-tabs" aria-label="Secciones del local">
-                  <button className={localDetailTab === "details" ? "active" : ""} onClick={() => setLocalDetailTab("details")}>Información</button>
-                  <button className={localDetailTab === "menu" ? "active" : ""} onClick={() => setLocalDetailTab("menu")}>Carta</button>
+                <nav className="fig-local-tabs" aria-label={t("Secciones del local")}>
+                  <button className={localDetailTab === "details" ? "active" : ""} onClick={() => setLocalDetailTab("details")}>{t("Información")}</button>
+                  <button className={localDetailTab === "menu" ? "active" : ""} onClick={() => setLocalDetailTab("menu")}>{t("Carta")}</button>
                 </nav>
                 {localDetailTab === "details" ? (
                   <div className="fig-local-detail">
-                    <p>{viewingLocal.descripcion || "Sin descripción."}</p>
+                    <p>{viewingLocal.descripcion || t("Sin descripción.")}</p>
                     <dl>
-                      <div><dt>Categoría</dt><dd>{viewingLocal.categoria ?? viewingLocal.tipo_local ?? "Local"}</dd></div>
-                      <div><dt>Dirección</dt><dd>{viewingLocal.direccion || "Sin dirección"}</dd></div>
+                      <div><dt>{t("Categoría")}</dt><dd>{t(viewingLocal.categoria ?? viewingLocal.tipo_local ?? "Local")}</dd></div>
+                      <div><dt>{t("Dirección")}</dt><dd>{viewingLocal.direccion || t("Sin dirección")}</dd></div>
                       <div>
-                        <dt>Horario</dt>
+                        <dt>{t("Horario")}</dt>
                         <dd>
                           {viewedSchedule ? (
                             <ul className="fig-opening-hours-list">
                               {WEEKDAYS.filter(({ id }) => viewedSchedule[id].open).map(({ id, label }) => (
-                                <li key={id}><span>{label}</span><strong>{viewedSchedule[id].opensAt}–{viewedSchedule[id].closesAt}</strong></li>
+                                <li key={id}><span>{t(label)}</span><strong>{viewedSchedule[id].opensAt}–{viewedSchedule[id].closesAt}</strong></li>
                               ))}
                             </ul>
-                          ) : viewingLocal.horario || "Sin horario registrado"}
+                          ) : viewingLocal.horario || t("Sin horario registrado")}
                         </dd>
                       </div>
-                      <div><dt>Teléfono</dt><dd>{viewingLocal.telefono || "Sin teléfono registrado"}</dd></div>
+                      <div><dt>{t("Teléfono")}</dt><dd>{viewingLocal.telefono || t("Sin teléfono registrado")}</dd></div>
                     </dl>
-                    <button className="fig-secondary" onClick={() => editLocal(viewingLocal)}>Editar local</button>
+                    <button className="fig-secondary" onClick={() => editLocal(viewingLocal)}>{t("Editar local")}</button>
                   </div>
                 ) : (
                   <div className="fig-local-menu">
-                    <div className="fig-section-title"><h3>Carta y platos</h3><span>{menuItems.length} platos</span></div>
-                    {menuLoading && <p className="fig-empty">Cargando carta…</p>}
+                    <div className="fig-section-title"><h3>{t("Carta y platos")}</h3><span>{menuItems.length} {t("platos")}</span></div>
+                    {menuLoading && <p className="fig-empty">{t("Cargando carta…")}</p>}
                     {menuError && <p className="fig-feedback fig-feedback-error" role="alert">{menuError}</p>}
-                    {!menuLoading && !menuError && menuItems.length === 0 && <p className="fig-empty">Todavía no hay platos en la carta.</p>}
+                    {!menuLoading && !menuError && menuItems.length === 0 && <p className="fig-empty">{t("Todavía no hay platos en la carta.")}</p>}
                     <div className="fig-dish-list">
                       {menuItems.map((dish) => (
                         <article className="fig-dish-item" key={dish.id ?? `${dish.nombre}-${dish.precio}`}>
-                          <div><strong>{dish.nombre ?? dish.name ?? "Plato"}</strong>{dish.descripcion && <small>{dish.descripcion}</small>}</div>
+                          <div><strong>{dish.nombre ?? dish.name ?? t("Plato")}</strong>{dish.descripcion && <small>{dish.descripcion}</small>}</div>
                           <b>S/ {Number(dish.precio ?? 0).toFixed(2)}</b>
                         </article>
                       ))}
                     </div>
                     <form className="fig-dish-form" onSubmit={saveDish}>
-                      <h3>Agregar plato</h3>
-                      <label>Nombre del plato<input required maxLength={100} value={dishForm.nombre} onChange={(event) => setDishForm((current) => ({ ...current, nombre: event.target.value }))} placeholder="Ej. Ceviche mixto" /></label>
-                      <label>Descripción<input maxLength={240} value={dishForm.descripcion} onChange={(event) => setDishForm((current) => ({ ...current, descripcion: event.target.value }))} placeholder="Ingredientes o presentación" /></label>
-                      <label>Precio (S/)<input required type="number" min="0" step="0.01" value={dishForm.precio} onChange={(event) => setDishForm((current) => ({ ...current, precio: event.target.value }))} placeholder="0.00" /></label>
-                      <button className="fig-primary" disabled={menuSaving}>{menuSaving ? "Guardando…" : "Guardar plato"}</button>
+                      <h3>{t("Agregar plato")}</h3>
+                      <label>{t("Nombre del plato")}<input required maxLength={100} value={dishForm.nombre} onChange={(event) => setDishForm((current) => ({ ...current, nombre: event.target.value }))} placeholder={t("Ej. Ceviche mixto")} /></label>
+                      <label>{t("Descripción")}<input maxLength={240} value={dishForm.descripcion} onChange={(event) => setDishForm((current) => ({ ...current, descripcion: event.target.value }))} placeholder={t("Ingredientes o presentación")} /></label>
+                      <label>{t("Precio (S/)")}<input required type="number" min="0" step="0.01" value={dishForm.precio} onChange={(event) => setDishForm((current) => ({ ...current, precio: event.target.value }))} placeholder="0.00" /></label>
+                      <button className="fig-primary" disabled={menuSaving}>{menuSaving ? t("Guardando…") : t("Guardar plato")}</button>
                     </form>
                   </div>
                 )}
               </>
-            ) : localsLoading ? <p className="fig-empty">Cargando locales…</p> : locals.length ? (
+            ) : localsLoading ? <p className="fig-empty">{t("Cargando locales…")}</p> : locals.length ? (
               <div className="fig-local-list">
                 {locals.map((local) => (
                   <article className="fig-local-item" key={local.id}>
                     <div className="fig-local-copy">
-                      <strong>{local.nombre ?? "Local sin nombre"}</strong>
-                      <span className="fig-local-category">{formatCategoryLabel(local.categoria ?? local.tipo_local ?? "Local")}</span>
-                      <small>{local.direccion ?? "Sin dirección"}</small>
+                      <strong>{local.nombre ?? t("Local sin nombre")}</strong>
+                      <span className="fig-local-category">{t(formatCategoryLabel(local.categoria ?? local.tipo_local ?? "Local"))}</span>
+                      <small>{local.direccion ?? t("Sin dirección")}</small>
                       {local.descripcion && <small className="fig-local-description">{local.descripcion}</small>}
-                      {typeof local.horario === "string" && local.horario.trim() && <small className="fig-local-extra">Horario: {local.horario}</small>}
-                      {local.telefono && <small className="fig-local-extra">Teléfono: {local.telefono}</small>}
+                      {typeof local.horario === "string" && local.horario.trim() && <small className="fig-local-extra">{t("Horario:")} {local.horario}</small>}
+                      {local.telefono && <small className="fig-local-extra">{t("Teléfono:")} {local.telefono}</small>}
                     </div>
                     <div className="fig-local-actions">
-                      <button className="fig-secondary" onClick={() => { setViewingLocal(local); setLocalDetailTab("details"); setMenuItems([]); setMenuError(""); }}>Ver local</button>
-                      <button className="fig-secondary" onClick={() => editLocal(local)}>Editar</button>
+                      <button className="fig-secondary" onClick={() => { setViewingLocal(local); setLocalDetailTab("details"); setMenuItems([]); setMenuError(""); }}>{t("Ver local")}</button>
+                      <button className="fig-secondary" onClick={() => editLocal(local)}>{t("Editar")}</button>
                       <button className="fig-danger" onClick={() => removeLocal(local)} disabled={deletingLocalId === local.id}>
-                        {deletingLocalId === local.id ? "Eliminando…" : "Eliminar"}
+                        {deletingLocalId === local.id ? t("Eliminando…") : t("Eliminar")}
                       </button>
                     </div>
                   </article>
                 ))}
               </div>
-            ) : <p className="fig-empty">Todavía no tienes locales publicados.</p>}
+            ) : <p className="fig-empty">{t("Todavía no tienes locales publicados.")}</p>}
           </section>
         )}
 
@@ -862,33 +868,33 @@ export default function PerfilCuenta({ profile, onBack, onProfileUpdated }) {
           <section className="fig-owner-card fig-add-local">
             <div className="fig-owner-header">
               <div className="fig-panel-heading-copy">
-                <h2>{editingLocalId ? "Editar local" : "Agregar local"}</h2>
-                <p className="fig-panel-intro">{editingLocalId ? "Actualiza los datos para mantener la ficha de tu local al día." : "Completa los datos para que las personas puedan conocer y encontrar tu local."}</p>
+                <h2>{t(editingLocalId ? "Editar local" : "Agregar local")}</h2>
+                <p className="fig-panel-intro">{t(editingLocalId ? "Actualiza los datos para mantener la ficha de tu local al día." : "Completa los datos para que las personas puedan conocer y encontrar tu local.")}</p>
               </div>
-              <span>Ubicación requerida</span>
+              <span>{t("Ubicación requerida")}</span>
             </div>
               <div className="fig-owner-form">
                 <label>
-                  Nombre del local
+                  {t("Nombre del local")}
                   <input value={localForm.nombre} onChange={(event) => setLocalForm((current) => ({ ...current, nombre: event.target.value }))} />
                 </label>
                 <label>
-                  Categoría
+                  {t("Categoría")}
                   <select value={localForm.categoria} onChange={(event) => setLocalForm((current) => ({ ...current, categoria: event.target.value }))}>
-                    <option value="restaurante">Restaurante</option>
-                    <option value="hotel">Hotel</option>
-                    <option value="tour">Tour</option>
-                    <option value="tienda">Tienda</option>
-                    <option value="mirador">Mirador</option>
-                    <option value="servicio">Servicio</option>
+                    <option value="restaurante">{t("Restaurante")}</option>
+                    <option value="hotel">{t("Hotel")}</option>
+                    <option value="tour">{t("Tour")}</option>
+                    <option value="tienda">{t("Tienda")}</option>
+                    <option value="mirador">{t("Mirador")}</option>
+                    <option value="servicio">{t("Servicio")}</option>
                   </select>
                 </label>
                 <label className="full-width">
-                  Descripción
+                  {t("Descripción")}
                   <textarea value={localForm.descripcion} rows={3} onChange={(event) => setLocalForm((current) => ({ ...current, descripcion: event.target.value }))} />
                 </label>
                 <div className="full-width fig-local-image-field">
-                  <label htmlFor="local-image-upload">Imagen del local <small>(JPG, PNG o WebP · máximo 5 MB)</small></label>
+                  <label htmlFor="local-image-upload">{t("Imagen del local")} <small>(JPG, PNG o WebP · máximo 5 MB)</small></label>
                   <input id="local-image-upload" type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => {
                     const file = event.target.files?.[0];
                     if (!file) return;
@@ -896,30 +902,30 @@ export default function PerfilCuenta({ profile, onBack, onProfileUpdated }) {
                     setLocalImageFile(file);
                     setLocalImagePreview(URL.createObjectURL(file));
                   }} />
-                  {localImagePreview && <img className="fig-local-image-preview" src={localImagePreview} alt="Vista previa de la imagen del local" />}
+                  {localImagePreview && <img className="fig-local-image-preview" src={localImagePreview} alt={t("Vista previa de la imagen del local")} />}
                   {localImagePreview && <button type="button" className="fig-secondary" onClick={() => {
                     if (localImagePreview.startsWith("blob:")) URL.revokeObjectURL(localImagePreview);
                     setLocalImageFile(null);
                     setLocalImagePreview("");
                     setLocalForm((current) => ({ ...current, imagen_url: "" }));
-                  }}>Quitar imagen</button>}
+                  }}>{t("Quitar imagen")}</button>}
                 </div>
                 <label>
-                  Dirección
-                  <input value={localForm.direccion} placeholder="Haz clic en el mapa para detectar la dirección" onChange={(event) => { setLocalForm((current) => ({ ...current, direccion: event.target.value })); setAddressLookupStatus(""); }} />
-                  {addressLookupStatus && <small className="fig-local-map-status" role="status">{addressLookupStatus}</small>}
+                  {t("Dirección")}
+                  <input value={localForm.direccion} placeholder={t("Haz clic en el mapa para detectar la dirección")} onChange={(event) => { setLocalForm((current) => ({ ...current, direccion: event.target.value })); setAddressLookupStatus(""); }} />
+                  {addressLookupStatus && <small className="fig-local-map-status" role="status">{t(addressLookupStatus)}</small>}
                 </label>
                 <section className="full-width fig-schedule-field" aria-labelledby="local-hours-title">
                   <div className="fig-schedule-heading">
                     <div>
-                      <h3 id="local-hours-title">Horario de atención</h3>
-                      <p>Activa los días que atiendes y define tus horas de apertura y cierre.</p>
+                      <h3 id="local-hours-title">{t("Horario de atención")}</h3>
+                      <p>{t("Activa los días que atiendes y define tus horas de apertura y cierre.")}</p>
                     </div>
-                    <span>{WEEKDAYS.filter(({ id }) => weeklySchedule[id].open).length} días abiertos</span>
+                    <span>{t("{count} días abiertos", { count: WEEKDAYS.filter(({ id }) => weeklySchedule[id].open).length })}</span>
                   </div>
                   {legacySchedule && (
                     <p className="fig-schedule-legacy">
-                      Horario anterior: <strong>{legacySchedule}</strong>. Selecciona días para reemplazarlo con el nuevo horario semanal.
+                      {t("Horario anterior:")} <strong>{legacySchedule}</strong>. {t("Selecciona días para reemplazarlo con el nuevo horario semanal.")}
                     </p>
                   )}
                   <div className="fig-schedule-grid">
@@ -931,24 +937,24 @@ export default function PerfilCuenta({ profile, onBack, onProfileUpdated }) {
                             <input
                               type="checkbox"
                               checked={day.open}
-                              aria-label={`${label}: ${day.open ? "abierto" : "cerrado"}`}
+                              aria-label={`${t(label)}: ${t(day.open ? "abierto" : "cerrado")}`}
                               onChange={(event) => updateWeeklySchedule(id, { open: event.target.checked })}
                             />
-                            <span>{label}</span>
+                            <span>{t(label)}</span>
                           </label>
                           {day.open ? (
                             <div className="fig-schedule-times">
                               <label>
-                                <span>Apertura</span>
+                                <span>{t("Apertura")}</span>
                                 <input
                                   type="time"
                                   value={day.opensAt}
                                   onChange={(event) => updateWeeklySchedule(id, { opensAt: event.target.value })}
                                 />
                               </label>
-                              <span className="fig-schedule-separator">a</span>
+                              <span className="fig-schedule-separator">{t("a")}</span>
                               <label>
-                                <span>Cierre</span>
+                                <span>{t("Cierre")}</span>
                                 <input
                                   type="time"
                                   value={day.closesAt}
@@ -956,31 +962,31 @@ export default function PerfilCuenta({ profile, onBack, onProfileUpdated }) {
                                 />
                               </label>
                             </div>
-                          ) : <span className="fig-schedule-closed">Cerrado</span>}
+                          ) : <span className="fig-schedule-closed">{t("Cerrado")}</span>}
                         </div>
                       );
                     })}
                   </div>
                   <p className="fig-schedule-preview" aria-live="polite">
-                    {formatWeeklySchedule(weeklySchedule) || "Activa los días de atención para publicar un horario."}
+                    {formatWeeklySchedule(weeklySchedule, t) || t("Activa los días de atención para publicar un horario.")}
                   </p>
                 </section>
                 <label>
-                  Teléfono
+                  {t("Teléfono")}
                   <input value={localForm.telefono} onChange={(event) => setLocalForm((current) => ({ ...current, telefono: event.target.value }))} />
                 </label>
                 <label>
-                  Latitud
+                  {t("Latitud")}
                   <input type="number" step="any" value={localForm.latitud} onChange={(event) => setLocalForm((current) => ({ ...current, latitud: event.target.value }))} />
                 </label>
                 <label>
-                  Longitud
+                  {t("Longitud")}
                   <input type="number" step="any" value={localForm.longitud} onChange={(event) => setLocalForm((current) => ({ ...current, longitud: event.target.value }))} />
                 </label>
                 <div className="fig-local-map-block full-width">
                   <div className="fig-local-map-heading">
-                    <strong>Marca la ubicación exacta</strong>
-                    <button type="button" className="fig-secondary" onClick={useCurrentLocation}>◎ Usar mi ubicación</button>
+                    <strong>{t("Marca la ubicación exacta")}</strong>
+                    <button type="button" className="fig-secondary" onClick={useCurrentLocation}>{t("◎ Usar mi ubicación")}</button>
                   </div>
                   <div className="fig-local-map">
                     <RealMap
@@ -988,7 +994,7 @@ export default function PerfilCuenta({ profile, onBack, onProfileUpdated }) {
                       showUserMarker={false}
                       requestUserLocation={false}
                       locations={localForm.latitud && localForm.longitud ? [{
-                        name: localForm.nombre || "Ubicación del local",
+                        name: localForm.nombre || t("Ubicación del local"),
                         address: localForm.direccion,
                         latitude: Number(localForm.latitud),
                         longitude: Number(localForm.longitud),
@@ -996,12 +1002,12 @@ export default function PerfilCuenta({ profile, onBack, onProfileUpdated }) {
                       onMapClick={selectLocalPosition}
                     />
                   </div>
-                  <small>Haz clic en el mapa para fijar el punto. Puedes ajustar las coordenadas en los campos.</small>
+                  <small>{t("Haz clic en el mapa para fijar el punto. Puedes ajustar las coordenadas en los campos.")}</small>
                 </div>
               </div>
               <div className="fig-owner-actions">
-                <button className="fig-secondary" onClick={() => { resetLocalForm(); setTab("my-locals"); }}>Cancelar</button>
-                <button className="fig-primary" onClick={saveLocal} disabled={localSaving}>{localSaving ? "Guardando…" : editingLocalId ? "Guardar cambios" : "Publicar local"}</button>
+                <button className="fig-secondary" onClick={() => { resetLocalForm(); setTab("my-locals"); }}>{t("Cancelar")}</button>
+                <button className="fig-primary" onClick={saveLocal} disabled={localSaving}>{localSaving ? t("Guardando…") : t(editingLocalId ? "Guardar cambios" : "Publicar local")}</button>
               </div>
           </section>
         )}
@@ -1015,14 +1021,14 @@ export default function PerfilCuenta({ profile, onBack, onProfileUpdated }) {
               saving={saving}
             />
             <form className="fig-box fig-account-form" onSubmit={saveAccount}>
-              <h2>Datos de cuenta</h2>
-              <p className="fig-panel-intro">Mantén actualizados tus datos de acceso y contacto.</p>
+              <h2>{t("Datos de cuenta")}</h2>
+              <p className="fig-panel-intro">{t("Mantén actualizados tus datos de acceso y contacto.")}</p>
               <div className="fig-account-avatar-upload">
-                <strong>Foto de perfil</strong>
+                <strong>{t("Foto de perfil")}</strong>
                 <div className="fig-account-avatar-row">
                   <div className="fig-account-avatar-preview">
                     {profileImagePreview
-                      ? <img src={profileImagePreview} alt={`Vista previa de foto de ${name}`} />
+                      ? <img src={profileImagePreview} alt={t("Vista previa de foto de {name}", { name })} />
                       : initials}
                   </div>
                   <div className="fig-account-avatar-controls">
@@ -1034,33 +1040,33 @@ export default function PerfilCuenta({ profile, onBack, onProfileUpdated }) {
                       onChange={selectProfileImage}
                     />
                     <label className="fig-account-avatar-select" htmlFor="profile-avatar-file">
-                      {profileImageUrl ? "Cambiar imagen" : "Elegir imagen"}
+                      {t(profileImageUrl ? "Cambiar imagen" : "Elegir imagen")}
                     </label>
-                    <small>JPG, PNG o WebP · máximo 5 MB</small>
+                    <small>{t("JPG, PNG o WebP · máximo 5 MB")}</small>
                     {profileImageFile && (
                       <div className="fig-account-avatar-actions">
                         <button type="button" className="fig-primary" onClick={saveProfileImage} disabled={saving}>
-                          {saving ? "Subiendo foto…" : "Guardar foto"}
+                          {saving ? t("Subiendo foto…") : t("Guardar foto")}
                         </button>
-                        <button type="button" className="fig-secondary" onClick={cancelProfileImage} disabled={saving}>Cancelar</button>
+                        <button type="button" className="fig-secondary" onClick={cancelProfileImage} disabled={saving}>{t("Cancelar")}</button>
                       </div>
                     )}
                   </div>
                 </div>
               </div>
               <label>
-                Nombre completo
+                {t("Nombre completo")}
                 <input required minLength={2} maxLength={100} autoComplete="name" value={accountForm.nombre} onChange={(event) => setAccountForm((current) => ({ ...current, nombre: event.target.value }))} />
               </label>
               <label>
-                Correo electrónico
+                {t("Correo Electrónico")}
                 <input required type="email" autoComplete="email" value={accountForm.email} onChange={(event) => setAccountForm((current) => ({ ...current, email: event.target.value }))} />
               </label>
               <label>
-                Nueva contraseña <small>(déjala vacía para no cambiarla)</small>
-                <input type="password" minLength={8} autoComplete="new-password" value={accountForm.password} onChange={(event) => setAccountForm((current) => ({ ...current, password: event.target.value }))} placeholder="Mínimo 8 caracteres" />
+                {t("Nueva contraseña")} <small>{t("(déjala vacía para no cambiarla)")}</small>
+                <input type="password" minLength={8} autoComplete="new-password" value={accountForm.password} onChange={(event) => setAccountForm((current) => ({ ...current, password: event.target.value }))} placeholder={t("Mínimo 8 caracteres")} />
               </label>
-              <button className="fig-primary" disabled={saving}>{saving ? "Guardando…" : "Guardar datos de cuenta"}</button>
+              <button className="fig-primary" disabled={saving}>{saving ? t("Guardando…") : t("Guardar datos de cuenta")}</button>
             </form>
           </div>
         ) : null}
@@ -1071,54 +1077,58 @@ export default function PerfilCuenta({ profile, onBack, onProfileUpdated }) {
 }
 
 function Settings({ settings, setSettings, save, saving }) {
+  const { setLanguage, t } = useLanguage();
   const toggleSetting = (key) => {
     setSettings((current) => ({ ...current, [key]: !current[key] }));
   };
 
   return (
     <section className="fig-box fig-settings">
-      <h2>Privacidad y alertas</h2>
-      <p className="fig-panel-intro">Personaliza cómo Turi-Mar usa tu ubicación y qué avisos quieres recibir.</p>
+      <h2>{t("Privacidad y alertas")}</h2>
+      <p className="fig-panel-intro">{t("Personaliza cómo Turi-Mar usa tu ubicación y qué avisos quieres recibir.")}</p>
       <Toggle
-        label="Notificaciones push"
+        label={t("Notificaciones push")}
         icon={notificationIcon}
-        hint="Eventos y nuevos lugares cercanos"
+        hint={t("Eventos y nuevos lugares cercanos")}
         checked={settings.push}
         onClick={() => toggleSetting("push")}
       />
       <Toggle
-        label="GPS por defecto"
+        label={t("GPS por defecto")}
         icon={gpsIcon}
-        hint="Activar ubicación al abrir la app"
+        hint={t("Activar ubicación al abrir la app")}
         checked={settings.gps}
         onClick={() => toggleSetting("gps")}
       />
       <label className="fig-setting-select">
-        <span className="fig-setting-select-label"><img src={languageIcon} alt="" />Idioma</span>
+        <span className="fig-setting-select-label"><img src={languageIcon} alt="" />{t("Idioma")}</span>
         <select
           value={settings.language}
-          onChange={(event) =>
-            setSettings((current) => ({ ...current, language: event.target.value }))
-          }
+          onChange={(event) => {
+            const nextLanguage = normalizeLanguage(event.target.value);
+            setSettings((current) => ({ ...current, language: nextLanguage }));
+            setLanguage(nextLanguage);
+          }}
         >
-          <option>Español</option>
-          <option>English</option>
+          {languageOptions.map((option) => (
+            <option key={option.value} value={option.value}>{option.label}</option>
+          ))}
         </select>
       </label>
       <label className="fig-setting-select">
-        <span className="fig-setting-select-label"><img src={currencyIcon} alt="" />Moneda</span>
+        <span className="fig-setting-select-label"><img src={currencyIcon} alt="" />{t("Moneda")}</span>
         <select
           value={settings.currency}
           onChange={(event) =>
             setSettings((current) => ({ ...current, currency: event.target.value }))
           }
         >
-          <option>Soles (PEN)</option>
-          <option>Dólares (USD)</option>
+          <option value="Soles (PEN)">{t("Soles (PEN)")}</option>
+          <option value="Dólares (USD)">{t("Dólares (USD)")}</option>
         </select>
       </label>
       <button className="fig-save-prefs" onClick={save} disabled={saving}>
-        {saving ? "Guardando…" : "Guardar configuración"}
+        {saving ? t("Guardando…") : t("Guardar configuración")}
       </button>
     </section>
   );

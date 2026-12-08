@@ -4,6 +4,7 @@ import RealMap from "../components/dashboard/RealMap";
 import { getDrivingRoute } from "../services/directionsService";
 import { getLocalMenu, getLocalRating, getMyLocalRating, rateLocal } from "../services/localService";
 import { supabase } from "../supabaseClient";
+import { useLanguage } from "../i18n";
 
 // Pantalla de resultados de una guía: lista, filtros, mapa visual y ficha.
 export default function ResultadosBusqueda({
@@ -15,6 +16,7 @@ export default function ResultadosBusqueda({
   resultFilters,
   onBack,
 }) {
+  const { t } = useLanguage();
   // Busca los lugares de la guía actual; si no existe, usa una lista vacía.
   // Obtiene los lugares asociados con la guía seleccionada.
   const locations = [...(locationsByGuide[guide.title] ?? []), ...communityLocations];
@@ -66,11 +68,11 @@ export default function ResultadosBusqueda({
       .catch((error) => {
         if (active) {
           setMyRatingChecked(true);
-          setRatingMessage(error instanceof Error ? error.message : "No se pudo comprobar tu calificación.");
+          setRatingMessage(error instanceof Error ? t(error.message) : t("No se pudo comprobar tu calificación."));
         }
       });
     return () => { active = false; };
-  }, [activeLocation?.id, activeLocation?.isCommunityLocal]);
+  }, [activeLocation?.id, activeLocation?.isCommunityLocal, t]);
 
   const submitLocalRating = async (stars) => {
     if (!activeLocation?.isCommunityLocal) return;
@@ -87,7 +89,7 @@ export default function ResultadosBusqueda({
       setActiveLocation((current) => current ? { ...current, rating: Number(summary.promedio ?? 0).toFixed(1), ratingCount: summary.total ?? 0 } : current);
       setRatingMessage("¡Gracias por tu calificación!");
     } catch (error) {
-      setRatingMessage(error instanceof Error ? error.message : "No se pudo guardar tu calificación.");
+      setRatingMessage(error instanceof Error ? t(error.message) : t("No se pudo guardar tu calificación."));
     } finally {
       setRatingSaving(false);
     }
@@ -219,36 +221,36 @@ export default function ResultadosBusqueda({
     <div className="locations-screen">
       <aside className="locations-list">
         <div className="locations-top">
-          <button className="locations-back" onClick={onBack}>← Volver al lobby turístico</button>
-          <span>{visibleLocations.length} disponibles</span>
+              <button className="locations-back" onClick={onBack}>{t("← Volver al lobby turístico")}</button>
+              <span>{t("{count} disponibles", { count: visibleLocations.length })}</span>
         </div>
-        <div className="results-search">⌕ <span>{guide.title}</span><b>×</b></div>
+            <div className="results-search">⌕ <span>{t(guide.title)}</span><b>×</b></div>
         <div className="results-heading">
           <div>
-            <h2>Resultados de {guide.title}</h2>
-            <p>{resultDescriptions[guide.title] ?? "Explora opciones seleccionadas para tu próxima ruta."}</p>
+            <h2>{t("Resultados de {category}", { category: t(guide.title) })}</h2>
+            <p>{t(resultDescriptions[guide.title] ?? "Explora opciones seleccionadas para tu próxima ruta.")}</p>
           </div>
-          <span className="verified-count">✓ {visibleLocations.length} verificados</span>
+          <span className="verified-count">✓ {t("{count} verificados", { count: visibleLocations.length })}</span>
         </div>
         <div className="location-tabs">
           {["Todos", "Chimbote", "Nuevo Chimbote"].map((tab) => (
             <button className={activeTab === tab ? "selected" : ""} key={tab} onClick={() => changeTab(tab)}>
-              {tab}
+              {t(tab)}
             </button>
           ))}
         </div>
         <div className="location-filters">
           {extraFilters.map((filter) => (
             <button className={activeFilter === filter ? "selected" : ""} key={filter} onClick={() => setActiveFilter(filter)}>
-              {filter === "Más recomendados" ? "★ " : filter === "Más cercanos" ? "⌖ " : ""}{filter}
+              {filter === "Más recomendados" ? "★ " : filter === "Más cercanos" ? "⌖ " : ""}{t(filter)}
             </button>
           ))}
         </div>
         <div className="location-cards">
           {visibleLocations.length === 0 ? (
             <div className="empty-results">
-              <strong>No hay resultados en esta zona</strong>
-              <span>Prueba con otra ubicación para ver los lugares disponibles.</span>
+              <strong>{t("No hay resultados en esta zona")}</strong>
+              <span>{t("Prueba con otra ubicación para ver los lugares disponibles.")}</span>
             </div>
           ) : visibleLocations.map((location) => {
             const locationIndex = locations.indexOf(location);
@@ -266,15 +268,15 @@ export default function ResultadosBusqueda({
                   ) : (
                     <img src={images[locationIndex % images.length]} alt="" />
                   )}
-                  <em>{location.type}</em>
+                  <em>{t(location.type)}</em>
                 </span>
                 <span className="location-copy">
                   <strong>{location.name}</strong>
-                  <small>★ {location.rating}{location.ratingCount ? ` (${location.ratingCount})` : ""} · {location.type}</small>
+                  <small>★ {location.rating}{location.ratingCount ? ` (${location.ratingCount})` : ""} · {t(location.type)}</small>
                   <small>⌖ {location.address}</small>
                   <span className="location-price">
-                    <b>{location.price ?? "Consultar"}</b>
-                    <i>{location.isCommunityLocal ? (location.ownerName ? `Por ${location.ownerName}` : "Publicado por la comunidad") : location.distance ?? (locationIndex === 0 ? "650 m" : locationIndex === 1 ? "1.2 km" : "A 3 cuadras")}</i>
+                    <b>{location.price ?? t("Consultar")}</b>
+                    <i>{location.isCommunityLocal ? (location.ownerName ? t("Por {owner}", { owner: location.ownerName }) : t("Publicado por la comunidad")) : location.distance ?? (locationIndex === 0 ? "650 m" : locationIndex === 1 ? "1.2 km" : t("A 3 cuadras"))}</i>
                   </span>
                 </span>
                 <span className="location-direction">⌖</span>
@@ -296,14 +298,14 @@ export default function ResultadosBusqueda({
         />
         {navigationRoute ? (
           <section className="location-detail navigation-detail">
-            <button className="close-detail" aria-label="Finalizar navegación" title="Finalizar navegación" onClick={stopNavigation}>×</button>
+            <button className="close-detail" aria-label={t("Finalizar navegación")} title={t("Finalizar navegación")} onClick={stopNavigation}>×</button>
             <span className="detail-photo">⌖</span>
             <div className="navigation-summary">
-              <h3>Ruta trazada</h3>
-              <p>Desde tu ubicación hasta {navigationRoute.destination.name}</p>
+              <h3>{t("Ruta trazada")}</h3>
+              <p>{t("Desde tu ubicación hasta {place}", { place: navigationRoute.destination.name })}</p>
               <div className="navigation-metrics">
                 <strong>{(navigationRoute.distanceMeters / 1000).toFixed(1)} km</strong>
-                <strong>{Math.max(1, Math.round(navigationRoute.durationSeconds / 60))} min aprox.</strong>
+                <strong>{t("{count} min aprox.", { count: Math.max(1, Math.round(navigationRoute.durationSeconds / 60)) })}</strong>
               </div>
               <ol>
                 {navigationRoute.steps.slice(0, 4).map((step, index) => (
@@ -311,25 +313,25 @@ export default function ResultadosBusqueda({
                 ))}
               </ol>
             </div>
-            <button className="navigate-button navigation-stop" onClick={stopNavigation}>Finalizar ruta</button>
+            <button className="navigate-button navigation-stop" onClick={stopNavigation}>{t("Finalizar ruta")}</button>
           </section>
         ) : activeLocation && (
           <section className="location-detail">
-            <button className="close-detail" aria-label="Volver a todas las secciones" title="Volver a todas las secciones" onClick={onBack}>×</button>
+            <button className="close-detail" aria-label={t("Volver a todas las secciones")} title={t("Volver a todas las secciones")} onClick={onBack}>×</button>
             <span className="detail-photo">{activeLocation.icon}</span>
             <div>
               <h3>{activeLocation.name} <small>★ {activeLocation.rating}</small></h3>
               <p>{activeLocation.address}</p>
-              <b>{activeLocation.price ?? "Consultar con el local"}</b>
+              <b>{activeLocation.price ?? t("Consultar con el local")}</b>
               {activeLocation.isCommunityLocal ? (
-                <p className="detail-meta">{activeLocation.ownerName ? `Publicado por ${activeLocation.ownerName}` : "Publicado por un propietario de Turi-Mar"}</p>
-              ) : <p className="detail-meta">A 650 m · 7 min a pie</p>}
+                <p className="detail-meta">{activeLocation.ownerName ? t("Publicado por {owner}", { owner: activeLocation.ownerName }) : t("Publicado por un propietario de Turi-Mar")}</p>
+              ) : <p className="detail-meta">{t("A 650 m · 7 min a pie")}</p>}
               {activeLocation.isCommunityLocal && (
                 <div className="local-rating-control">
-                  <strong>{myRating ? "Ya calificaste este local" : ratings[activeLocation.id]?.total ? `${Number(ratings[activeLocation.id].promedio).toFixed(1)} de 5 · ${ratings[activeLocation.id].total} calificaciones` : "Califica este local"}</strong>
-                  <div role="group" aria-label={`Calificar ${activeLocation.name}`}>
+                  <strong>{myRating ? t("Ya calificaste este local") : ratings[activeLocation.id]?.total ? t("{rating} de 5 · {count} calificaciones", { rating: Number(ratings[activeLocation.id].promedio).toFixed(1), count: ratings[activeLocation.id].total }) : t("Califica este local")}</strong>
+                  <div role="group" aria-label={t("Calificar {place}", { place: activeLocation.name })}>
                     {[1, 2, 3, 4, 5].map((stars) => (
-                      <button type="button" key={stars} className={myRating && stars <= myRating ? "rated" : ""} aria-label={`${stars} estrellas`} disabled={ratingSaving || !myRatingChecked || myRating !== null} onClick={() => submitLocalRating(stars)}>★</button>
+                      <button type="button" key={stars} className={myRating && stars <= myRating ? "rated" : ""} aria-label={t("{count} estrellas", { count: stars })} disabled={ratingSaving || !myRatingChecked || myRating !== null} onClick={() => submitLocalRating(stars)}>★</button>
                     ))}
                   </div>
                   {ratingMessage && <small role="status">{ratingMessage}</small>}
@@ -337,18 +339,18 @@ export default function ResultadosBusqueda({
               )}
               {activeLocation.isCommunityLocal && (
                 <button type="button" className="public-menu-toggle" onClick={togglePublicMenu}>
-                  {publicMenuOpen ? "Ocultar carta" : "Ver carta"}
+                  {publicMenuOpen ? t("Ocultar carta") : t("Ver carta")}
                 </button>
               )}
               {publicMenuOpen && activeLocation.isCommunityLocal && (
                 <div className="public-menu-panel">
-                  <strong>Carta del local</strong>
-                  {publicMenuLoading && <small>Cargando platos…</small>}
+                  <strong>{t("Carta del local")}</strong>
+                  {publicMenuLoading && <small>{t("Cargando platos…")}</small>}
                   {publicMenuError && <small className="public-menu-error" role="alert">{publicMenuError}</small>}
-                  {!publicMenuLoading && !publicMenuError && publicMenu.length === 0 && <small>Aún no hay platos publicados.</small>}
+                  {!publicMenuLoading && !publicMenuError && publicMenu.length === 0 && <small>{t("Aún no hay platos publicados.")}</small>}
                   {publicMenu.map((dish) => (
                     <div className="public-menu-item" key={dish.id ?? `${dish.nombre}-${dish.precio}`}>
-                      <span><b>{dish.nombre ?? dish.name ?? "Plato"}</b>{dish.descripcion && <small>{dish.descripcion}</small>}</span>
+                      <span><b>{dish.nombre ?? dish.name ?? t("Plato")}</b>{dish.descripcion && <small>{dish.descripcion}</small>}</span>
                       <strong>S/ {Number(dish.precio ?? 0).toFixed(2)}</strong>
                     </div>
                   ))}
@@ -360,7 +362,7 @@ export default function ResultadosBusqueda({
               disabled={!Number.isFinite(activeLocation.latitude) || !Number.isFinite(activeLocation.longitude) || navigationLoading}
               onClick={startNavigation}
             >
-              {navigationLoading ? "Trazando ruta…" : "⌖ Trazar ruta desde mi ubicación"}
+              {navigationLoading ? t("Trazando ruta…") : t("⌖ Trazar ruta desde mi ubicación")}
             </button>
             {navigationError && <p className="navigation-error" role="alert">{navigationError}</p>}
           </section>

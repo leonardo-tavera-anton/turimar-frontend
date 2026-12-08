@@ -8,6 +8,7 @@ import PerfilCuenta from "./PerfilCuenta";
 import { getLocalMenu, getPublicLocals } from "../services/localService";
 import { getPublicRoutes } from "../services/routeService";
 import { getDrivingRoute } from "../services/directionsService";
+import { useLanguage } from "../i18n";
 import turimarLogo from "../assets/Turi.Mar.Logo.png";
 import routeMapIcon from "../assets/route-map-icon.svg";
 import exploreGlobeIcon from "../assets/explore-globe-icon.svg";
@@ -22,9 +23,6 @@ import hostalesImage from "../assets/Hostales_Tortuga.jpg";
 import puntosComidaImage from "../assets/Puntos_Comida_Nutria.jpg";
 import communityPelicansImage from "../assets/Gemini_Generate_4_Pelicanos.jpg";
 import BeachFooter from "../components/BeachFooter";
-
-// Mensaje inicial que aparece en el estado del radar costero.
-const DEFAULT_NOTICE = "GPS sincronizado: Caleta & Malecón Miguel Grau";
 
 // Datos de las tarjetas que se muestran en la pantalla principal.
 // Cada tarjeta abre la lista de lugares de su propia categoría.
@@ -137,20 +135,20 @@ const guides = [
   },
 ];
 
-function toPublicLocation(local) {
+function toPublicLocation(local, t = (value) => value) {
   return {
     ...local,
     name: local.nombre,
-    type: local.categoria ?? local.tipo_local ?? "Local",
-    address: local.direccion ?? "Dirección no indicada",
+    type: local.categoria ?? local.tipo_local ?? t("Local"),
+    address: local.direccion ?? t("Dirección no indicada"),
     latitude: Number(local.latitud),
     longitude: Number(local.longitud),
     image_url: local.imagen_url ?? null,
     ownerName: local.propietario_nombre ?? local.nombre_propietario ?? local.usuario?.nombre ?? local.owner?.nombre ?? "",
-    price: "Consultar",
+    price: t("Consultar"),
     rating: Number(local.promedio_estrellas ?? local.promedio_calificacion ?? 0) > 0
       ? Number(local.promedio_estrellas ?? local.promedio_calificacion).toFixed(1)
-      : "Sin reseñas",
+      : t("Sin reseñas"),
     ratingCount: Number(local.cantidad_calificaciones ?? 0),
     icon: "⌂",
     isCommunityLocal: true,
@@ -500,25 +498,26 @@ const resultFilters = {
 // Renderiza una tarjeta de la pantalla principal y notifica al componente
 // Dashboard qué guía seleccionó el usuario.
 function GuideCard({ guide, onSelect }) {
+  const { t } = useLanguage();
   return (
     <article className={`guide-card ${guide.image ? "guide-card-featured" : ""}`}>
       {guide.image && (
         <div className="guide-banner-frame">
-          <img className={`guide-banner ${guide.imageClass ?? ""}`} src={guide.image} alt={guide.imageAlt} />
+          <img className={`guide-banner ${guide.imageClass ?? ""}`} src={guide.image} alt={t(guide.imageAlt)} />
         </div>
       )}
       {!guide.image && (
         <div className="guide-head">
           <span className="guide-icon">{guide.icon}</span>
-          <span className={`guide-tag ${guide.color}`}>{guide.tag}</span>
+          <span className={`guide-tag ${guide.color}`}>{t(guide.tag)}</span>
         </div>
       )}
-      <h3>{guide.title}</h3>
-      <p>{guide.text}</p>
+      <h3>{t(guide.title)}</h3>
+      <p>{t(guide.text)}</p>
       {guide.note && !guide.image && (
         <div className="guide-note">
-          <strong>{guide.note}</strong>
-          <span>{guide.noteText}</span>
+          <strong>{t(guide.note)}</strong>
+          <span>{t(guide.noteText)}</span>
         </div>
       )}
       {guide.details && !guide.image && (
@@ -526,14 +525,14 @@ function GuideCard({ guide, onSelect }) {
           {guide.details.map((detail, index) => (
             <div key={detail}>
               <span>•</span>
-              {detail}
-              {guide.extra?.[index] && <b>{guide.extra[index]}</b>}
+              {t(detail)}
+              {guide.extra?.[index] && <b>{t(guide.extra[index])}</b>}
             </div>
           ))}
         </div>
       )}
       <button className="card-action" onClick={() => onSelect(guide)}>
-        {guide.action}
+        {t(guide.action)}
       </button>
     </article>
   );
@@ -541,6 +540,7 @@ function GuideCard({ guide, onSelect }) {
 
 // Muestra el radar costero, sus puntos de referencia y acciones rápidas.
 function Radar({ onAction, locations, localsLoadError }) {
+  const { t } = useLanguage();
   const [locationEnabled, setLocationEnabled] = useState(true);
   const [selectedLocal, setSelectedLocal] = useState(null);
   const [menuItems, setMenuItems] = useState([]);
@@ -571,20 +571,20 @@ function Radar({ onAction, locations, localsLoadError }) {
     <section className="radar-card">
       <div className="radar-header">
         <div className="radar-title">
-          <img className="radar-icon" src={locationPin} alt="Ubicación en el mapa" />
+          <img className="radar-icon" src={locationPin} alt={t("Ubicación en el mapa")} />
           <div>
             <h2>
-              Mapa en Vivo de Turi-Mar
+              {t("Mapa en Vivo de Turi-Mar")}
             </h2>
           </div>
         </div>
         <div className="radar-controls">
-          <span className="radar-local-count">{localsLoadError ? "Locales no disponibles" : `${locations.length} locales publicados`}</span>
+          <span className="radar-local-count">{localsLoadError ? t("Locales no disponibles") : t("{count} locales publicados", { count: locations.length })}</span>
           <button
             className={`gps ${locationEnabled ? "location-on" : "location-off"}`}
             onClick={toggleLocation}
           >
-            {locationEnabled ? "Ubicación activa" : "Ubicación apagada"}
+            {t(locationEnabled ? "Ubicación activa" : "Ubicación apagada")}
           </button>
         </div>
       </div>
@@ -603,26 +603,26 @@ function Radar({ onAction, locations, localsLoadError }) {
         {selectedLocal && (
           <aside className="radar-local-sidebar">
             <div className="radar-local-sidebar-heading">
-              <span>LOCAL DEL PROPIETARIO</span>
-              <button type="button" aria-label="Cerrar ficha del local" onClick={() => setSelectedLocal(null)}>×</button>
+              <span>{t("LOCAL DEL PROPIETARIO")}</span>
+              <button type="button" aria-label={t("Cerrar ficha del local")} onClick={() => setSelectedLocal(null)}>×</button>
             </div>
             <h3>{selectedLocal.name}</h3>
             <p className={`radar-local-owner ${selectedLocal.ownerName ? "" : "unavailable"}`}>
-              {selectedLocal.ownerName ? `Propietario: ${selectedLocal.ownerName}` : "Nombre del propietario no disponible"}
+              {selectedLocal.ownerName ? t("Propietario: {owner}", { owner: selectedLocal.ownerName }) : t("Nombre del propietario no disponible")}
             </p>
-            <span className="radar-local-category">{selectedLocal.type}</span>
+            <span className="radar-local-category">{t(selectedLocal.type)}</span>
             <p>{selectedLocal.address}</p>
             {selectedLocal.descripcion && <p>{selectedLocal.descripcion}</p>}
-            {selectedLocal.telefono && <p><b>Teléfono:</b> {selectedLocal.telefono}</p>}
-            {selectedLocal.horario && <p><b>Horario:</b> {selectedLocal.horario}</p>}
+            {selectedLocal.telefono &&             <p><b>{t("Teléfono:")}</b> {selectedLocal.telefono}</p>}
+            {selectedLocal.horario && <p><b>{t("Horario:")}</b> {selectedLocal.horario}</p>}
             <div className="radar-local-menu">
-              <strong>Carta</strong>
-              {menuLoading && <small>Cargando platos…</small>}
+              <strong>{t("Carta")}</strong>
+              {menuLoading && <small>{t("Cargando platos…")}</small>}
               {menuError && <small className="radar-local-error" role="alert">{menuError}</small>}
-              {!menuLoading && !menuError && menuItems.length === 0 && <small>Aún no hay platos publicados.</small>}
+              {!menuLoading && !menuError && menuItems.length === 0 && <small>{t("Aún no hay platos publicados.")}</small>}
               {menuItems.map((dish) => (
                 <div key={dish.id ?? `${dish.nombre}-${dish.precio}`}>
-                  <span><b>{dish.nombre ?? dish.name ?? "Plato"}</b>{dish.descripcion && <small>{dish.descripcion}</small>}</span>
+                  <span><b>{dish.nombre ?? dish.name ?? t("Plato")}</b>{dish.descripcion && <small>{dish.descripcion}</small>}</span>
                   <strong>S/ {Number(dish.precio ?? 0).toFixed(2)}</strong>
                 </div>
               ))}
@@ -784,15 +784,16 @@ function CornerPalms() {
 }
 
 function AiRoutePreview({ rutaData, routeError, onOpen }) {
+  const { t } = useLanguage();
   if (routeError && !rutaData) {
     return (
       <section className="ai-route-preview ai-route-error">
         <div>
-          <span className="ai-route-kicker">ASISTENTE DE RUTAS</span>
-          <h2>No pudimos preparar tu ruta personalizada</h2>
+          <span className="ai-route-kicker">{t("ASISTENTE DE RUTAS")}</span>
+          <h2>{t("No pudimos preparar tu ruta personalizada")}</h2>
           <p>{routeError}</p>
         </div>
-        <button onClick={onOpen}>Ver rutas disponibles</button>
+        <button onClick={onOpen}>{t("Ver rutas disponibles")}</button>
       </section>
     );
   }
@@ -805,27 +806,27 @@ function AiRoutePreview({ rutaData, routeError, onOpen }) {
         <div className="ai-route-heading">
           <span className="ai-route-icon">✦</span>
           <div>
-            <span className="ai-route-kicker">TU RUTA PERSONALIZADA</span>
+            <span className="ai-route-kicker">{t("TU RUTA PERSONALIZADA")}</span>
             <h2>{rutaData.titulo_ruta}</h2>
           </div>
-          <span className="ai-route-badge">Generada por IA</span>
+          <span className="ai-route-badge">{t("Generada por IA")}</span>
         </div>
         <p className="ai-route-description">{rutaData.descripcion}</p>
         <div className="ai-route-stats">
-          <span><b>{rutaData.duracion_total_horas} h</b> duración</span>
-          <span><b>S/ {Number(rutaData.presupuesto_total_estimado).toFixed(2)}</b> presupuesto estimado</span>
-          <span><b>{rutaData.paradas?.length ?? 0}</b> paradas</span>
+          <span><b>{rutaData.duracion_total_horas} h</b> {t("duración")}</span>
+          <span><b>S/ {Number(rutaData.presupuesto_total_estimado).toFixed(2)}</b> {t("presupuesto estimado")}</span>
+          <span><b>{rutaData.paradas?.length ?? 0}</b> {t("paradas")}</span>
         </div>
       </div>
       <div className="ai-route-stops">
-        <span className="ai-route-stops-label">PRIMERAS PARADAS</span>
+        <span className="ai-route-stops-label">{t("PRIMERAS PARADAS")}</span>
         {(rutaData.paradas ?? []).slice(0, 3).map((parada) => (
           <div className="ai-route-stop" key={`${parada.orden}-${parada.nombre}`}>
             <span>{parada.orden}</span>
             <strong>{parada.nombre}</strong>
           </div>
         ))}
-        <button className="ai-route-open" onClick={onOpen}>Abrir ruta completa <span>→</span></button>
+        <button className="ai-route-open" onClick={onOpen}>{t("Abrir ruta completa")} <span>→</span></button>
       </div>
     </section>
   );
@@ -852,16 +853,17 @@ function getRouteImage(category = "") {
 }
 
 function CommunityRouteDetail({ route, onBack }) {
+  const { t } = useLanguage();
   const rawPoints = route.puntos ?? route.ruta_puntos ?? route.points ?? EMPTY_ROUTE_POINTS;
   const points = useMemo(() => [...rawPoints]
     .sort((a, b) => (a.orden ?? 0) - (b.orden ?? 0))
     .map((point, index) => ({
-      name: point.nombre ?? point.name ?? `Parada ${index + 1}`,
-      address: point.comentario_tramo ?? point.address ?? `Parada ${index + 1}`,
+      name: point.nombre ?? point.name ?? t("Parada {index}", { index: index + 1 }),
+      address: point.comentario_tramo ?? point.address ?? t("Parada {index}", { index: index + 1 }),
       latitude: Number(point.latitud ?? point.latitude),
       longitude: Number(point.longitud ?? point.longitude),
       kind: index === 0 ? "start" : "stop",
-    })), [rawPoints]);
+    })), [rawPoints, t]);
   const owner = route.propietario_nombre ?? route.nombre_propietario ?? route.usuario?.nombre ?? route.owner?.nombre;
   const mapPoints = useMemo(() => points.filter((point) => Number.isFinite(point.latitude) && Number.isFinite(point.longitude)), [points]);
   const [routeLine, setRouteLine] = useState([]);
@@ -889,27 +891,27 @@ function CommunityRouteDetail({ route, onBack }) {
   return (
     <main className="public-route-detail-page">
       <header className="public-route-detail-header">
-        <button type="button" onClick={onBack}>← Volver a explorar</button>
-        <span>RUTA DE LA COMUNIDAD</span>
+        <button type="button" onClick={onBack}>{t("← Volver a explorar")}</button>
+        <span>{t("RUTA DE LA COMUNIDAD")}</span>
       </header>
       <div className="public-route-detail-heading">
         <div>
-          <span>{route.categoria || "Ruta general"}</span>
-          <h1>{route.titulo ?? route.titulo_ruta ?? route.title ?? "Ruta de la comunidad"}</h1>
-          {route.mostrar_propietario !== false && owner && <p>Compartida por {owner}</p>}
+          <span>{t(route.categoria || "Ruta general")}</span>
+          <h1>{route.titulo ?? route.titulo_ruta ?? route.title ?? t("Ruta de la comunidad")}</h1>
+          {route.mostrar_propietario !== false && owner && <p>{t("Compartida por {owner}", { owner })}</p>}
           {route.descripcion && <p>{route.descripcion}</p>}
         </div>
-        <strong>{points.length} paradas</strong>
+        <strong>{t("{count} paradas", { count: points.length })}</strong>
       </div>
       <div className="public-route-detail-layout">
-        <section className="public-route-detail-map" aria-label="Mapa de la ruta">
-          {mapPoints.length ? <><RealMap locations={mapPoints} routeLine={routeLine} fitLocations showUserMarker={false} requestUserLocation={false} showToolbar={false} />{routeLineError && <small className="public-route-map-status">Se muestran las paradas; no se pudo trazar el camino.</small>}</> : <p>Esta ruta no tiene coordenadas disponibles para mostrar el mapa.</p>}
+        <section className="public-route-detail-map" aria-label={t("Mapa de la ruta")}>
+          {mapPoints.length ? <><RealMap locations={mapPoints} routeLine={routeLine} fitLocations showUserMarker={false} requestUserLocation={false} showToolbar={false} />{routeLineError && <small className="public-route-map-status">{t("Se muestran las paradas; no se pudo trazar el camino.")}</small>}</> : <p>{t("Esta ruta no tiene coordenadas disponibles para mostrar el mapa.")}</p>}
         </section>
         <section className="public-route-stops-panel">
-          <h2>Recorrido</h2>
+          <h2>{t("Recorrido")}</h2>
           {points.length ? <ol>{points.map((point, index) => (
             <li key={`${point.name}-${index}`}><span>{index + 1}</span><div><strong>{point.name}</strong>{point.address && <small>{point.address}</small>}</div></li>
-          ))}</ol> : <p>Esta ruta aún no tiene paradas publicadas.</p>}
+          ))}</ol> : <p>{t("Esta ruta aún no tiene paradas publicadas.")}</p>}
         </section>
       </div>
     </main>
@@ -917,15 +919,16 @@ function CommunityRouteDetail({ route, onBack }) {
 }
 
 function CommunityRouteList({ routes, onBack, onSelect }) {
+  const { t } = useLanguage();
   return (
     <main className="community-route-list-page">
       <header className="public-route-detail-header">
-        <button type="button" onClick={onBack}>← Volver al inicio</button>
-        <span>EXPLORA TURI-MAR</span>
+        <button type="button" onClick={onBack}>{t("← Volver al inicio")}</button>
+        <span>{t("EXPLORA TURI-MAR")}</span>
       </header>
       <div className="community-route-list-heading">
-        <div><span>RECORRIDOS COMPARTIDOS</span><h1>Rutas de la comunidad</h1><p>Elige un recorrido para ver sus paradas y el mapa.</p></div>
-        <strong>{routes.length} rutas</strong>
+        <div><span>{t("RECORRIDOS COMPARTIDOS")}</span><h1>{t("Rutas de la comunidad")}</h1><p>{t("Elige un recorrido para ver sus paradas y el mapa.")}</p></div>
+        <strong>{t("{count} rutas", { count: routes.length })}</strong>
       </div>
       {routes.length ? <div className="community-route-list-grid">
         {routes.map((route) => {
@@ -933,17 +936,17 @@ function CommunityRouteList({ routes, onBack, onSelect }) {
           const owner = route.propietario_nombre ?? route.nombre_propietario ?? route.usuario?.nombre ?? route.owner?.nombre;
           return <button className="community-route-list-card" key={route.id ?? route.ruta_id} onClick={() => onSelect(route)}>
             <span className="community-route-list-image" style={{ backgroundImage: `url("${getRouteImage(route.categoria)}")` }} />
-            <span className="community-route-list-copy"><small>{route.categoria || "Ruta general"}</small><strong>{route.titulo ?? route.titulo_ruta ?? route.title ?? "Ruta de la comunidad"}</strong>{route.mostrar_propietario !== false && owner && <span>Por {owner}</span>}<span>{stops.length} {stops.length === 1 ? "parada" : "paradas"}</span></span>
-            <span className="community-route-list-open">Ver recorrido →</span>
+            <span className="community-route-list-copy"><small>{t(route.categoria || "Ruta general")}</small><strong>{route.titulo ?? route.titulo_ruta ?? route.title ?? t("Ruta de la comunidad")}</strong>{route.mostrar_propietario !== false && owner && <span>{t("Por {owner}", { owner })}</span>}<span>{t(stops.length === 1 ? "parada" : "paradas")}</span></span>
+            <span className="community-route-list-open">{t("Ver recorrido →")}</span>
           </button>;
         })}
-      </div> : <p className="community-section-status">Todavía no hay rutas públicas para mostrar.</p>}
+      </div> : <p className="community-section-status">{t("Todavía no hay rutas públicas para mostrar.")}</p>}
     </main>
   );
 }
 
 export default function Dashboard({ onLogout, rutaData, routeError }) {
-  const [notice, setNotice] = useState(DEFAULT_NOTICE);
+  const { t } = useLanguage();
   const [selectedGuide, setSelectedGuide] = useState(null);
   const [profileOpen, setProfileOpen] = useState(false);
   const [profile, setProfile] = useState(null);
@@ -982,11 +985,6 @@ export default function Dashboard({ onLogout, rutaData, routeError }) {
     return () => { active = false; };
   }, []);
 
-  // Muestra un aviso y lo devuelve al texto inicial después de 2.8 segundos.
-  const showNotice = (message) => {
-    setNotice(message);
-    window.setTimeout(() => setNotice(DEFAULT_NOTICE), 2800);
-  };
   if (profileOpen) {
     return <PerfilCuenta profile={profile} onProfileUpdated={setProfile} onBack={() => setProfileOpen(false)} />;
   }
@@ -1014,7 +1012,7 @@ export default function Dashboard({ onLogout, rutaData, routeError }) {
         locationsByGuide={locationsByGuide}
         communityLocations={communityLocals
           .filter((local) => localMatchesGuide(local, selectedGuide.title))
-          .map(toPublicLocation)}
+          .map((local) => toPublicLocation(local, t))}
         resultImages={resultImages}
         resultDescriptions={resultDescriptions}
         resultFilters={resultFilters}
@@ -1030,17 +1028,17 @@ export default function Dashboard({ onLogout, rutaData, routeError }) {
         </button>
         <nav>
           <button className="logout" onClick={onLogout}>
-            Salir
+            {t("Salir")}
           </button>
           <button
             className="routes"
             onClick={() => setSelectedGuide({ title: "Plan de Ruta" })}
           >
-            ⌯ Mis Rutas
+            ⌯ {t("Mis Rutas")}
           </button>
           <button
             className="avatar profile-trigger"
-            aria-label="Abrir perfil"
+            aria-label={t("Abrir perfil")}
             aria-expanded={profileOpen}
             onClick={() => setProfileOpen((open) => !open)}
           >
@@ -1050,9 +1048,9 @@ export default function Dashboard({ onLogout, rutaData, routeError }) {
           </button>
           {profileOpen && (
             <div className="profile-menu">
-              <strong>{profile?.user_metadata?.full_name || "Tu perfil"}</strong>
-              <span>{profile?.email || "Sesión de Turi-Mar"}</span>
-              <button onClick={onLogout}>Cerrar sesión</button>
+              <strong>{profile?.user_metadata?.full_name || t("Tu perfil")}</strong>
+              <span>{profile?.email || t("Sesión de Turi-Mar")}</span>
+              <button onClick={onLogout}>{t("Cerrar sesión")}</button>
             </div>
           )}
         </nav>
@@ -1060,50 +1058,50 @@ export default function Dashboard({ onLogout, rutaData, routeError }) {
       <main className="content">
         <section className="dashboard-welcome" aria-labelledby="dashboard-welcome-title">
           <div className="dashboard-welcome-copy">
-            <span className="dashboard-welcome-kicker">TU PRÓXIMA AVENTURA EMPIEZA AQUÍ</span>
+            <span className="dashboard-welcome-kicker">{t("TU PRÓXIMA AVENTURA EMPIEZA AQUÍ")}</span>
             <h1 id="dashboard-welcome-title">
-              Hola{profile?.user_metadata?.full_name ? `, ${profile.user_metadata.full_name.split(" ")[0]}` : ""}.<br />
-              La bahía te espera.
+              {t("Hola")}{profile?.user_metadata?.full_name ? `, ${profile.user_metadata.full_name.split(" ")[0]}` : ""}.<br />
+              {t("La bahía te espera.")}
             </h1>
-            <p>Encuentra sabores locales, rincones con historia y rutas hechas para disfrutar a tu ritmo.</p>
+            <p>{t("Encuentra sabores locales, rincones con historia y rutas hechas para disfrutar a tu ritmo.")}</p>
             <div className="dashboard-welcome-actions">
-              <button type="button" onClick={() => setSelectedGuide({ title: "Plan de Ruta" })}>Crear mi ruta <img src={routeMapIcon} alt="" /></button>
-              <a href="#guides">Explorar guías <img src={exploreGlobeIcon} alt="" /></a>
+              <button type="button" onClick={() => setSelectedGuide({ title: "Plan de Ruta" })}>{t("Crear mi ruta")} <img src={routeMapIcon} alt="" /></button>
+              <a href="#guides">{t("Explorar guías")} <img src={exploreGlobeIcon} alt="" /></a>
             </div>
           </div>
           <div className="dashboard-welcome-art" aria-hidden="true">
             <span className="welcome-sun" />
             <span className="welcome-bird">⌁</span>
             <span className="welcome-coastline" />
-            <span className="welcome-art-label">BAHÍA DE FERROL <i>·</i> ÁNCASH</span>
+            <span className="welcome-art-label">{t("BAHÍA DE FERROL")} <i>·</i> ÁNCASH</span>
           </div>
         </section>
         <section className="community-locals-section">
           <div className="section-title">
-            <div><h2>Locales de la comunidad</h2><p>Descubre lugares publicados por sus dueños.</p></div>
+            <div><h2>{t("Locales de la comunidad")}</h2><p>{t("Descubre lugares publicados por sus dueños.")}</p></div>
           </div>
-          {localsLoadError && <p className="community-section-status">No se pudieron cargar los locales publicados.</p>}
-          {!localsLoadError && communityLocals.length === 0 && <p className="community-section-status">Aún no hay locales publicados.</p>}
+          {localsLoadError && <p className="community-section-status">{t("No se pudieron cargar los locales publicados.")}</p>}
+          {!localsLoadError && communityLocals.length === 0 && <p className="community-section-status">{t("Aún no hay locales publicados.")}</p>}
           <div className="community-locals-grid">
             {communityLocals.slice(0, 4).map((local) => {
-              const publicLocal = toPublicLocation(local);
+              const publicLocal = toPublicLocation(local, t);
               return <button className="community-local-card" type="button" key={local.id} onClick={() => setSelectedGuide({ title: "Locales de la comunidad" })}>
                 {publicLocal.image_url ? <img src={publicLocal.image_url} alt="" /> : <span className="community-local-card-placeholder">⌂</span>}
-                <span className="community-local-card-copy"><small>{publicLocal.type}</small><strong>{publicLocal.name}</strong><span>{publicLocal.ownerName ? `Por ${publicLocal.ownerName}` : publicLocal.address}</span><span>★ {publicLocal.rating}{publicLocal.ratingCount ? ` · ${publicLocal.ratingCount}` : ""}</span></span>
+                <span className="community-local-card-copy"><small>{t(publicLocal.type)}</small><strong>{publicLocal.name}</strong><span>{publicLocal.ownerName ? t("Por {owner}", { owner: publicLocal.ownerName }) : publicLocal.address}</span><span>★ {publicLocal.rating}{publicLocal.ratingCount ? ` · ${publicLocal.ratingCount}` : ""}</span></span>
                 <span className="community-local-card-arrow">→</span>
               </button>;
             })}
           </div>
-          <button className="community-locals-view-all" type="button" onClick={() => setSelectedGuide({ title: "Locales de la comunidad" })}>Ver todos</button>
+          <button className="community-locals-view-all" type="button" onClick={() => setSelectedGuide({ title: "Locales de la comunidad" })}>{t("Ver todos")}</button>
         </section>
         <section className="public-routes-section">
-          <div className="section-title"><div><h2>Rutas de la comunidad</h2><p>Recorridos compartidos por quienes conocen la bahía.</p></div></div>
-          {routesLoadError && <p className="public-routes-status">No se pudieron cargar las rutas públicas.</p>}
-          {!routesLoadError && publicRoutes.length === 0 && <p className="public-routes-status">Aún no hay rutas públicas para mostrar.</p>}
+          <div className="section-title"><div><h2>{t("Rutas de la comunidad")}</h2><p>{t("Recorridos compartidos por quienes conocen la bahía.")}</p></div></div>
+          {routesLoadError && <p className="public-routes-status">{t("No se pudieron cargar las rutas públicas.")}</p>}
+          {!routesLoadError && publicRoutes.length === 0 && <p className="public-routes-status">{t("Aún no hay rutas públicas para mostrar.")}</p>}
           <button type="button" className="community-route-entry" onClick={() => setShowCommunityRouteList(true)}>
             <span className="community-route-entry-image" style={{ backgroundImage: `url("${communityRouteImages.playa}")` }} />
-            <span><small>RECORRIDOS DE LA COMUNIDAD</small><strong>Explora todas las rutas</strong><em>{publicRoutes.length} rutas con mapa y paradas</em></span>
-            <b>Ver rutas <i>→</i></b>
+            <span><small>{t("RECORRIDOS DE LA COMUNIDAD")}</small><strong>{t("Explora todas las rutas")}</strong><em>{t("{count} rutas con mapa y paradas", { count: publicRoutes.length })}</em></span>
+            <b>{t("Ver rutas")} <i>→</i></b>
           </button>
           <div className="public-routes-grid">
             {publicRoutes.map((route) => {
@@ -1111,19 +1109,19 @@ export default function Dashboard({ onLogout, rutaData, routeError }) {
               const owner = route.usuario?.nombre ?? route.usuario?.full_name ?? route.owner?.nombre ?? route.propietario_nombre ?? route.nombre_propietario ?? route.author_name;
               return <article className="public-route-card" role="button" tabIndex={0} key={route.id ?? route.ruta_id} onClick={() => setSelectedPublicRoute(route)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setSelectedPublicRoute(route); } }}>
                 <span className="public-route-card-image" style={{ backgroundImage: `url("${getRouteImage(route.categoria)}")` }} />
-                <span className="public-route-category">{route.categoria || "Ruta general"}</span>
-                <h3>{route.titulo ?? route.titulo_ruta ?? route.title ?? "Ruta de la comunidad"}</h3>
-                {route.mostrar_propietario !== false && owner && <p className="public-route-owner">Dueño: {owner}</p>}
+                <span className="public-route-category">{t(route.categoria || "Ruta general")}</span>
+                <h3>{route.titulo ?? route.titulo_ruta ?? route.title ?? t("Ruta de la comunidad")}</h3>
+                {route.mostrar_propietario !== false && owner && <p className="public-route-owner">{t("Dueño: {owner}", { owner })}</p>}
                 {route.descripcion && <p>{route.descripcion}</p>}
                 {stops.length > 0 && <ol>{stops.sort((a, b) => (a.orden ?? 0) - (b.orden ?? 0)).map((stop, index) => <li key={stop.id ?? `${stop.nombre ?? stop.name}-${index}`}>{stop.nombre ?? stop.name}</li>)}</ol>}
-                <span className="public-route-card-action">Ver ruta <b>→</b></span>
+                <span className="public-route-card-action">{t("Ver ruta")} <b>→</b></span>
               </article>;
             })}
           </div>
         </section>
         <Radar
-          onAction={showNotice}
-          locations={communityLocals.map(toPublicLocation)}
+          onAction={() => {}}
+          locations={communityLocals.map((local) => toPublicLocation(local, t))}
           localsLoadError={localsLoadError}
         />
         <AiRoutePreview
@@ -1134,7 +1132,7 @@ export default function Dashboard({ onLogout, rutaData, routeError }) {
         <section className="guides-section" id="guides">
           <div className="section-title">
             <div>
-              <h1>Guías Temáticas Turi-Mar</h1>
+              <h1>{t("Guías Temáticas Turi-Mar")}</h1>
             </div>
           </div>
           <div className="guides-grid">
