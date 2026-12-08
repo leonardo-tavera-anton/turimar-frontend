@@ -1028,18 +1028,78 @@ export default function PerfilCuenta({ profile, onBack, onProfileUpdated }) {
                 {locals.map((local) => (
                   <article className="fig-local-item" key={local.id}>
                     <div className="fig-local-copy">
-                      <strong>{local.nombre ?? "Local sin nombre"}</strong>
-                      <span className="fig-local-category">{formatCategoryLabel(local.categoria ?? local.tipo_local ?? "Local")}</span>
-                      <small>{local.direccion ?? "Sin dirección"}</small>
-                      {local.descripcion && <small className="fig-local-description">{local.descripcion}</small>}
-                      {typeof local.horario === "string" && local.horario.trim() && <small className="fig-local-extra">Horario: {local.horario}</small>}
-                      {local.telefono && <small className="fig-local-extra">Teléfono: {local.telefono}</small>}
+                      <div className="fig-local-card-heading">
+                        <span className="fig-local-card-icon" aria-hidden="true">
+                          <svg viewBox="0 0 24 24" fill="none">
+                            <path d="M3.5 10 12 4l8.5 6v9.5h-17V10Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
+                            <path d="M8 19.5v-6h8v6M7 10h.01M12 10h.01M17 10h.01" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+                          </svg>
+                        </span>
+                        <div className="fig-local-card-title">
+                          <span className="fig-local-kicker"><span /> Local turístico</span>
+                          <strong>{local.nombre ?? "Local sin nombre"}</strong>
+                        </div>
+                        <span className="fig-local-category">{formatCategoryLabel(local.categoria ?? local.tipo_local ?? "Local")}</span>
+                      </div>
+                      <div className="fig-local-meta">
+                        <div className="fig-local-meta-item fig-local-meta-wide">
+                          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z" stroke="currentColor" strokeWidth="1.7" />
+                            <circle cx="12" cy="10" r="2.2" stroke="currentColor" strokeWidth="1.7" />
+                          </svg>
+                          <span>{local.direccion ?? "Sin dirección"}</span>
+                        </div>
+                        {local.descripcion && (
+                          <div className="fig-local-meta-item fig-local-meta-wide">
+                            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                              <path d="M5 5.5h14M5 10h14M5 14.5h9M5 19h6" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+                            </svg>
+                            <span>{local.descripcion}</span>
+                          </div>
+                        )}
+                        {typeof local.horario === "string" && local.horario.trim() && (
+                          <div className="fig-local-meta-item">
+                            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                              <circle cx="12" cy="12" r="8.5" stroke="currentColor" strokeWidth="1.7" />
+                              <path d="M12 7v5l3 2" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+                            </svg>
+                            <span><small>Horario</small>{local.horario}</span>
+                          </div>
+                        )}
+                        {local.telefono && (
+                          <div className="fig-local-meta-item">
+                            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                              <path d="M7.2 3.8 10 7.5 8.3 9.7c1.1 2.3 2.9 4.1 5.2 5.2l2.2-1.7 3.7 2.8-.9 3.3c-.2.7-.9 1.2-1.6 1.1C9.4 19.5 4.5 14.6 3.6 7.1c-.1-.7.4-1.4 1.1-1.6l2.5-.7Z" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+                            </svg>
+                            <span><small>Teléfono</small>{local.telefono}</span>
+                          </div>
+                        )}
+                      </div>
                     </div>
                     <div className="fig-local-actions">
-                      <button className="fig-secondary" onClick={() => { setViewingLocal(local); setLocalDetailTab("details"); setMenuItems([]); setMenuError(""); }}>Ver local</button>
-                      <button className="fig-secondary" onClick={() => editLocal(local)}>Editar</button>
-                      <button className="fig-danger" onClick={() => removeLocal(local)} disabled={deletingLocalId === local.id}>
-                        {deletingLocalId === local.id ? "Eliminando…" : "Eliminar"}
+                      <button className="fig-primary" onClick={() => { setViewingLocal(local); setLocalDetailTab("details"); setMenuItems([]); setMenuError(""); }}>
+                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                          <path d="M2.8 12s3.2-6 9.2-6 9.2 6 9.2 6-3.2 6-9.2 6-9.2-6-9.2-6Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
+                          <circle cx="12" cy="12" r="2.5" stroke="currentColor" strokeWidth="1.7" />
+                        </svg>
+                        <span>Ver local</span>
+                      </button>
+                      <button className="fig-secondary" onClick={() => editLocal(local)}>
+                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                          <path d="m4 16.8-.8 4 4-.8L19 8.2 15.8 5 4 16.8Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
+                          <path d="m13.8 7 3.2 3.2" stroke="currentColor" strokeWidth="1.7" />
+                        </svg>
+                        <span>Editar</span>
+                      </button>
+                      <button className="fig-danger" onClick={() => removeLocal(local)} disabled={deletingLocalId === local.id} aria-busy={deletingLocalId === local.id}>
+                        {deletingLocalId === local.id ? (
+                          <span className="fig-route-spinner" aria-hidden="true" />
+                        ) : (
+                          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                            <path d="M4 7h16m-10 4v6m4-6v6M6 7l1 13h10l1-13M9 7V4h6v3" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+                          </svg>
+                        )}
+                        <span>{deletingLocalId === local.id ? "Eliminando…" : "Eliminar"}</span>
                       </button>
                     </div>
                   </article>
