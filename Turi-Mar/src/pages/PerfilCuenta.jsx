@@ -1,4 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  getCountries,
+  getCountryCallingCode,
+  isValidPhoneNumber,
+  parsePhoneNumberFromString,
+  validatePhoneNumberLength,
+} from "libphonenumber-js/max";
 import { supabase } from "../supabaseClient";
 import RealMap from "../components/dashboard/RealMap";
 import { createLocal, createLocalDish, deleteLocal, getLocalMenu, getOwnerLocals, updateLocal, uploadLocalImage, uploadProfileImage } from "../services/localService";
@@ -16,6 +23,10 @@ import languageIcon from "../assets/profile-language.png";
 import currencyIcon from "../assets/profile-currency.png";
 import notificationIcon from "../assets/profile-notifications.png";
 import gpsIcon from "../assets/profile-gps.png";
+import clientRoleIcon from "../assets/profile-role-client.png";
+import ownerRoleIcon from "../assets/profile-role-owner.png";
+import routesStatIcon from "../assets/profile-stat-routes.png";
+import localsStatIcon from "../assets/profile-stat-locals.png";
 
 const clientTabs = [
   { id: "my-routes", icon: myRoutesIcon, label: "Mis rutas" },
@@ -26,6 +37,20 @@ const ownerTabs = [
   { id: "my-locals", icon: myLocalsIcon, label: "Mis locales" },
   { id: "add-local", icon: addLocalIcon, label: "Agregar local" },
   { id: "settings", icon: settingsIcon, label: "Configuración" },
+];
+const roleOptions = [
+  {
+    id: "cliente",
+    icon: clientRoleIcon,
+    label: "Cliente",
+    description: "Explora rutas y encuentra nuevos lugares.",
+  },
+  {
+    id: "propietario",
+    icon: ownerRoleIcon,
+    label: "Propietario",
+    description: "Administra tus locales y conecta con visitantes.",
+  },
 ];
 
 const WEEKDAYS = [
@@ -82,6 +107,43 @@ function formatCategoryLabel(category) {
     .join(" ");
 }
 
+const phoneCountryNames = new Intl.DisplayNames(["es"], { type: "region" });
+const PHONE_COUNTRIES = getCountries()
+  .map((country) => ({
+    code: country,
+    name: phoneCountryNames.of(country) ?? country,
+    callingCode: getCountryCallingCode(country),
+  }))
+  .sort((first, second) => first.name.localeCompare(second.name, "es"));
+const PHONE_COUNTRY_CODES = new Set(PHONE_COUNTRIES.map(({ code }) => code));
+
+function createEmptyContactPhone() {
+  return { country: "PE", number: "" };
+}
+
+function parseSavedContactPhones(value) {
+  const savedNumbers = String(value ?? "")
+    .split(/[;,\n]+/)
+    .map((number) => number.trim())
+    .filter(Boolean)
+    .slice(0, 3);
+
+  if (!savedNumbers.length) return [createEmptyContactPhone()];
+
+  return savedNumbers.map((number) => {
+    const parsedPhone = parsePhoneNumberFromString(number)
+      ?? parsePhoneNumberFromString(number, "PE");
+    const country = PHONE_COUNTRY_CODES.has(parsedPhone?.country)
+      ? parsedPhone.country
+      : "PE";
+
+    return {
+      country,
+      number: (parsedPhone?.nationalNumber ?? number).replace(/\D/g, ""),
+    };
+  });
+}
+
 // Perfil con rutas, locales del propietario y configuración de la cuenta.
 export default function PerfilCuenta({ profile, onBack, onProfileUpdated }) {
   const [displayName, setDisplayName] = useState(profile?.user_metadata?.full_name || profile?.email?.split("@")[0] || "Usuario Turi-Mar");
@@ -98,12 +160,13 @@ export default function PerfilCuenta({ profile, onBack, onProfileUpdated }) {
     categoria: "restaurante",
     direccion: "",
     horario: "",
-    telefono: "",
     descripcion: "",
     imagen_url: "",
     latitud: "",
     longitud: "",
   });
+  const [contactPhones, setContactPhones] = useState([createEmptyContactPhone()]);
+  const [phoneErrors, setPhoneErrors] = useState([]);
   const [weeklySchedule, setWeeklySchedule] = useState(createEmptyWeeklySchedule);
   const [weeklyScheduleEdited, setWeeklyScheduleEdited] = useState(false);
   const [legacySchedule, setLegacySchedule] = useState("");
@@ -128,7 +191,7 @@ export default function PerfilCuenta({ profile, onBack, onProfileUpdated }) {
   const [routesError, setRoutesError] = useState("");
   const [followingRoute, setFollowingRoute] = useState(null);
   const [followLoadingId, setFollowLoadingId] = useState(null);
-  const [followError, setFollowError] = useState("");
+  const [followError, setFollowError] = useState(null);
   const [deletingRouteId, setDeletingRouteId] = useState(null);
   const [accountForm, setAccountForm] = useState({
     nombre: profile?.user_metadata?.full_name ?? profile?.email?.split("@")[0] ?? "",
@@ -346,16 +409,16 @@ export default function PerfilCuenta({ profile, onBack, onProfileUpdated }) {
       longitude: Number(point.longitud ?? point.longitude),
     }));
     if (savedStops.length < 2 || savedStops.some((point) => !Number.isFinite(point.latitude) || !Number.isFinite(point.longitude))) {
-      setFollowError("Esta ruta no tiene al menos dos paradas con coordenadas válidas.");
+      setFollowError({ routeId, message: "Esta ruta no tiene al menos dos paradas con coordenadas válidas." });
       return;
     }
     if (!navigator.geolocation) {
-      setFollowError("Este navegador no permite obtener tu ubicación.");
+      setFollowError({ routeId, message: "Este navegador no permite obtener tu ubicación." });
       return;
     }
 
     setFollowLoadingId(routeId);
-    setFollowError("");
+    setFollowError(null);
     setFollowingRoute(null);
     try {
       const position = await new Promise((resolve, reject) => {
@@ -384,9 +447,11 @@ export default function PerfilCuenta({ profile, onBack, onProfileUpdated }) {
         durationSeconds: segments.reduce((total, segment) => total + segment.durationSeconds, 0),
       });
     } catch (error) {
-      if (error?.code === 1) setFollowError("Permite el acceso a tu ubicación para seguir esta ruta.");
-      else if (error?.code === 2 || error?.code === 3) setFollowError("No se pudo obtener tu ubicación. Inténtalo nuevamente.");
-      else setFollowError(error instanceof Error ? error.message : "No se pudo calcular el recorrido por calles.");
+      let message;
+      if (error?.code === 1) message = "Permite el acceso a tu ubicación para seguir esta ruta.";
+      else if (error?.code === 2 || error?.code === 3) message = "No se pudo obtener tu ubicación. Inténtalo nuevamente.";
+      else message = error instanceof Error ? error.message : "No se pudo calcular el recorrido por calles.";
+      setFollowError({ routeId, message });
     } finally {
       setFollowLoadingId(null);
     }
@@ -400,6 +465,7 @@ export default function PerfilCuenta({ profile, onBack, onProfileUpdated }) {
       await deleteUserRoute(routeId, profile.id);
       setRoutes((current) => current.filter((item) => String(item.id ?? item.ruta_id) !== String(routeId)));
       if (String(followingRoute?.id) === String(routeId)) setFollowingRoute(null);
+      if (String(followError?.routeId) === String(routeId)) setFollowError(null);
     } catch (error) {
       setRoutesError(`No se pudo eliminar la ruta: ${error.message}`);
     } finally {
@@ -416,7 +482,9 @@ export default function PerfilCuenta({ profile, onBack, onProfileUpdated }) {
   };
 
   const resetLocalForm = () => {
-    setLocalForm({ nombre: "", categoria: "restaurante", direccion: "", horario: "", telefono: "", descripcion: "", imagen_url: "", latitud: "", longitud: "" });
+    setLocalForm({ nombre: "", categoria: "restaurante", direccion: "", horario: "", descripcion: "", imagen_url: "", latitud: "", longitud: "" });
+    setContactPhones([createEmptyContactPhone()]);
+    setPhoneErrors([]);
     setWeeklySchedule(createEmptyWeeklySchedule());
     setWeeklyScheduleEdited(false);
     setLegacySchedule("");
@@ -448,6 +516,31 @@ export default function PerfilCuenta({ profile, onBack, onProfileUpdated }) {
       return;
     }
 
+    const formattedPhones = [];
+    const nextPhoneErrors = contactPhones.map(({ country, number }) => {
+      const digits = number.trim();
+      if (!digits) return "";
+
+      const lengthError = validatePhoneNumberLength(digits, country);
+      if (lengthError === "TOO_LONG") return "El número supera la longitud permitida para este país.";
+      if (lengthError === "TOO_SHORT") return "El número está incompleto para este país.";
+      if (!isValidPhoneNumber(digits, country)) return "Ingresa un número celular válido para el país seleccionado.";
+
+      const parsedPhone = parsePhoneNumberFromString(digits, country);
+      if (!parsedPhone) return "No se pudo interpretar este número.";
+      const phoneType = parsedPhone.getType();
+      if (phoneType && !["MOBILE", "FIXED_LINE_OR_MOBILE"].includes(phoneType)) {
+        return "El número debe corresponder a una línea celular.";
+      }
+      formattedPhones.push(parsedPhone.number);
+      return "";
+    });
+    setPhoneErrors(nextPhoneErrors);
+    if (nextPhoneErrors.some(Boolean)) {
+      setMessage("Revisa los números de celular indicados.");
+      return;
+    }
+
     const payload = {
       usuario_id: profile.id,
       nombre: localForm.nombre.trim(),
@@ -455,7 +548,7 @@ export default function PerfilCuenta({ profile, onBack, onProfileUpdated }) {
       descripcion: localForm.descripcion.trim(),
       direccion: localForm.direccion.trim(),
       horario: weeklyScheduleEdited ? formatWeeklySchedule(weeklySchedule) : localForm.horario.trim(),
-      telefono: localForm.telefono.trim(),
+      telefono: formattedPhones.join("; "),
       imagen_url: localForm.imagen_url || null,
       latitud: latitude,
       longitud: longitude,
@@ -495,12 +588,13 @@ export default function PerfilCuenta({ profile, onBack, onProfileUpdated }) {
       categoria: local.categoria ?? "restaurante",
       direccion: local.direccion ?? "",
       horario: local.horario ?? "",
-      telefono: local.telefono ?? "",
       descripcion: local.descripcion ?? "",
       imagen_url: local.imagen_url ?? "",
       latitud: String(local.latitud ?? local.latitude ?? ""),
       longitud: String(local.longitud ?? local.longitude ?? ""),
     });
+    setContactPhones(parseSavedContactPhones(local.telefono));
+    setPhoneErrors([]);
     setLocalImageFile(null);
     setLocalImagePreview(local.imagen_url ?? "");
     setEditingLocalId(local.id);
@@ -612,9 +706,22 @@ export default function PerfilCuenta({ profile, onBack, onProfileUpdated }) {
 
       <section className="fig-profile-hero">
         <div className="fig-profile-inner">
-          <div className="fig-role-switch">
-            <button className={role === "cliente" ? "active" : ""} onClick={() => switchRole("cliente")}>Cliente</button>
-            <button className={role === "propietario" ? "active" : ""} onClick={() => switchRole("propietario")}>Propietario</button>
+          <div className="fig-role-switch" role="group" aria-label="Tipo de cuenta">
+            {roleOptions.map((option) => (
+              <button
+                key={option.id}
+                type="button"
+                className={role === option.id ? "active" : ""}
+                onClick={() => switchRole(option.id)}
+                aria-pressed={role === option.id}
+              >
+                <span className="fig-role-option-icon"><img src={option.icon} alt="" /></span>
+                <span className="fig-role-option-copy">
+                  <strong>{option.label}</strong>
+                  <small>{option.description}</small>
+                </span>
+              </button>
+            ))}
           </div>
           <div className="fig-identity">
             <div className="fig-avatar">
@@ -634,13 +741,26 @@ export default function PerfilCuenta({ profile, onBack, onProfileUpdated }) {
 
           <div className="fig-stats profile-real-stats">
             {[
-              ["⌁", routesLoading ? "…" : String(routes.length), "Mis rutas"],
-              ...(role === "propietario" ? [["⌂", localsLoading ? "…" : String(locals.length), "Mis locales"]] : []),
-            ].map(([icon, count, label]) => (
-              <div key={label}>
-                <span>{icon}</span>
-                <strong>{count}</strong>
-                <small>{label}</small>
+              {
+                icon: routesStatIcon,
+                count: routesLoading ? "…" : String(routes.length),
+                label: "Mis rutas",
+                description: "Recorridos guardados",
+              },
+              ...(role === "propietario" ? [{
+                icon: localsStatIcon,
+                count: localsLoading ? "…" : String(locals.length),
+                label: "Mis locales",
+                description: "Espacios que has publicado",
+              }] : []),
+            ].map(({ icon, count, label, description }) => (
+              <div className="fig-profile-stat" key={label}>
+                <img className="fig-profile-stat-icon" src={icon} alt="" />
+                <span className="fig-profile-stat-copy">
+                  <strong>{count}</strong>
+                  <small>{label}</small>
+                  <em>{description}</em>
+                </span>
               </div>
             ))}
           </div>
@@ -675,7 +795,7 @@ export default function PerfilCuenta({ profile, onBack, onProfileUpdated }) {
                 <h2>Mis rutas <small>({routes.length})</small></h2>
                 <p className="fig-panel-intro">Revisa tus recorridos guardados, sus paradas y vuelve a seguirlos cuando quieras.</p>
               </div>
-              <button onClick={async () => {
+              <button className="fig-route-refresh" onClick={async () => {
                 setRoutesLoading(true);
                 setRoutesError("");
                 try {
@@ -696,9 +816,19 @@ export default function PerfilCuenta({ profile, onBack, onProfileUpdated }) {
                 } finally {
                   setRoutesLoading(false);
                 }
-              }} disabled={routesLoading}>{routesLoading ? "Actualizando…" : "Actualizar"}</button>
+              }} disabled={routesLoading} aria-busy={routesLoading}>
+                <svg className={routesLoading ? "fig-route-refresh-icon is-spinning" : "fig-route-refresh-icon"} viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                  <path d="M20 7v5h-5M4 17v-5h5m10-1a7 7 0 0 0-12-4L4 9m16 6-3 2a7 7 0 0 1-12-4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+                <span>{routesLoading ? "Actualizando…" : "Actualizar rutas"}</span>
+              </button>
             </div>
-            {routesLoading ? <p className="fig-empty">Cargando tus rutas…</p> : null}
+            {routesLoading && (
+              <p className="fig-route-sync-status" role="status" aria-live="polite">
+                <span className="fig-route-spinner" aria-hidden="true" />
+                {routes.length ? "Sincronizando tus rutas guardadas…" : "Cargando tus rutas guardadas…"}
+              </p>
+            )}
             {routesError && <p className="fig-feedback fig-feedback-error" role="alert">{routesError}</p>}
             {!routesLoading && !routesError && routes.length === 0 && (
               <div className="fig-empty-state">
@@ -713,32 +843,93 @@ export default function PerfilCuenta({ profile, onBack, onProfileUpdated }) {
                 const categoryLabel = formatCategoryLabel(route.categoria);
                 const points = route.puntos ?? route.points ?? [];
                 return (
-                  <article className="fig-user-route" key={routeId ?? routeTitle}>
+                  <article className="fig-user-route" key={routeId ?? routeTitle} aria-label={`Ruta: ${routeTitle}`}>
                     <div className="fig-user-route-heading">
-                      <div><span>RUTA GUARDADA</span><h3>{routeTitle}</h3></div>
-                      <small>{categoryLabel}</small>
+                      <div className="fig-user-route-title">
+                        <span className="fig-route-eyebrow">
+                          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                            <path d="M12 21s7-6.1 7-12a7 7 0 1 0-14 0c0 5.9 7 12 7 12Z" stroke="currentColor" strokeWidth="1.8" />
+                            <circle cx="12" cy="9" r="2.2" stroke="currentColor" strokeWidth="1.8" />
+                          </svg>
+                          Ruta guardada
+                        </span>
+                        <h3>{routeTitle}</h3>
+                      </div>
+                      <small className="fig-route-category">{categoryLabel}</small>
                     </div>
-                    {route.descripcion && (route.descripcion.length > 100 ? (
-                      <details className="fig-user-route-description">
-                        <summary>Ver descripción completa</summary>
-                        <p>{route.descripcion}</p>
-                      </details>
-                    ) : <p>{route.descripcion}</p>)}
+                    {route.descripcion && (
+                      <div className="fig-user-route-description">
+                        <span className="fig-route-section-label">Sobre este recorrido</span>
+                        {route.descripcion.length > 150 ? (
+                          <details>
+                            <summary>Leer descripción completa</summary>
+                            <p>{route.descripcion}</p>
+                          </details>
+                        ) : <p>{route.descripcion}</p>}
+                      </div>
+                    )}
                     <div className="fig-user-route-meta">
-                      {route.duracion_total_horas != null && <span>{route.duracion_total_horas} h</span>}
-                      {route.presupuesto_total_estimado != null && <span>S/ {Number(route.presupuesto_total_estimado).toFixed(2)}</span>}
-                      <span>{points.length} paradas</span>
+                      {route.duracion_total_horas != null && (
+                        <div className="fig-route-metric">
+                          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                            <circle cx="12" cy="12" r="8.5" stroke="currentColor" strokeWidth="1.8" />
+                            <path d="M12 7v5l3 2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                          </svg>
+                          <div><small>Duración estimada</small><strong>{route.duracion_total_horas} h</strong></div>
+                        </div>
+                      )}
+                      {route.presupuesto_total_estimado != null && (
+                        <div className="fig-route-metric">
+                          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                            <rect x="3.5" y="6" width="17" height="12" rx="2" stroke="currentColor" strokeWidth="1.8" />
+                            <circle cx="12" cy="12" r="2.2" stroke="currentColor" strokeWidth="1.8" />
+                            <path d="M7 9.5h.01M17 14.5h.01" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+                          </svg>
+                          <div><small>Presupuesto estimado</small><strong>S/ {Number(route.presupuesto_total_estimado).toFixed(2)}</strong></div>
+                        </div>
+                      )}
+                      <div className="fig-route-metric">
+                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                          <path d="M5 20V5m0 1h11l-2 3 2 3H5m0 0h14l-2 3 2 3H5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                        <div><small>Puntos de visita</small><strong>{points.length} {points.length === 1 ? "parada" : "paradas"}</strong></div>
+                      </div>
                     </div>
-                    {points.length > 0 && <ol>{points.map((point, index) => <li key={point.id ?? `${point.nombre}-${index}`}>{point.nombre ?? point.name ?? `Parada ${index + 1}`}</li>)}</ol>}
+                    {points.length > 0 ? (
+                      <section className="fig-user-route-stops" aria-label="Paradas del recorrido">
+                        <div className="fig-route-stops-heading">
+                          <h4>Paradas del recorrido</h4>
+                          <span>{points.length} {points.length === 1 ? "lugar" : "lugares"}</span>
+                        </div>
+                        <ol>{points.map((point, index) => <li key={point.id ?? `${point.nombre}-${index}`}>{point.nombre ?? point.name ?? `Parada ${index + 1}`}</li>)}</ol>
+                      </section>
+                    ) : (
+                      <p className="fig-user-route-no-stops">Esta ruta todavía no tiene paradas registradas.</p>
+                    )}
                     <div className="fig-user-route-actions">
-                      <button className="fig-primary" onClick={() => followSavedRoute(route)} disabled={followLoadingId === routeId}>
-                        {followLoadingId === routeId ? "Calculando desde tu ubicación…" : "⌖ Seguir ruta"}
+                      <button className="fig-primary" onClick={() => followSavedRoute(route)} disabled={followLoadingId === routeId} aria-busy={followLoadingId === routeId}>
+                        {followLoadingId === routeId ? (
+                          <span className="fig-route-spinner" aria-hidden="true" />
+                        ) : (
+                          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                            <path d="M12 21s7-6.1 7-12a7 7 0 1 0-14 0c0 5.9 7 12 7 12Z" stroke="currentColor" strokeWidth="1.8" />
+                            <circle cx="12" cy="9" r="2.2" stroke="currentColor" strokeWidth="1.8" />
+                          </svg>
+                        )}
+                        <span>{followLoadingId === routeId ? "Preparando recorrido…" : "Seguir esta ruta"}</span>
                       </button>
-                      <button className="fig-danger" onClick={() => removeRoute(route)} disabled={deletingRouteId === routeId}>
-                        {deletingRouteId === routeId ? "Eliminando…" : "Eliminar ruta"}
+                      <button className="fig-danger" onClick={() => removeRoute(route)} disabled={deletingRouteId === routeId} aria-busy={deletingRouteId === routeId}>
+                        {deletingRouteId === routeId ? (
+                          <span className="fig-route-spinner" aria-hidden="true" />
+                        ) : (
+                          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                            <path d="M4 7h16m-10 4v6m4-6v6M6 7l1 13h10l1-13M9 7V4h6v3" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                          </svg>
+                        )}
+                        <span>{deletingRouteId === routeId ? "Eliminando…" : "Eliminar ruta"}</span>
                       </button>
                     </div>
-                    {followError && <p className="fig-feedback fig-feedback-error" role="alert">{followError}</p>}
+                    {followError && String(followError.routeId) === String(routeId) && <p className="fig-feedback fig-feedback-error" role="alert">{followError.message}</p>}
                     {followingRoute && String(followingRoute.id) === String(routeId) && (
                       <div className="fig-follow-route">
                         <div className="fig-follow-route-map">
@@ -904,7 +1095,7 @@ export default function PerfilCuenta({ profile, onBack, onProfileUpdated }) {
                     setLocalForm((current) => ({ ...current, imagen_url: "" }));
                   }}>Quitar imagen</button>}
                 </div>
-                <label>
+                <label className="full-width fig-local-address">
                   Dirección
                   <input value={localForm.direccion} placeholder="Haz clic en el mapa para detectar la dirección" onChange={(event) => { setLocalForm((current) => ({ ...current, direccion: event.target.value })); setAddressLookupStatus(""); }} />
                   {addressLookupStatus && <small className="fig-local-map-status" role="status">{addressLookupStatus}</small>}
@@ -965,18 +1156,117 @@ export default function PerfilCuenta({ profile, onBack, onProfileUpdated }) {
                     {formatWeeklySchedule(weeklySchedule) || "Activa los días de atención para publicar un horario."}
                   </p>
                 </section>
-                <label>
-                  Teléfono
-                  <input value={localForm.telefono} onChange={(event) => setLocalForm((current) => ({ ...current, telefono: event.target.value }))} />
-                </label>
-                <label>
-                  Latitud
-                  <input type="number" step="any" value={localForm.latitud} onChange={(event) => setLocalForm((current) => ({ ...current, latitud: event.target.value }))} />
-                </label>
-                <label>
-                  Longitud
-                  <input type="number" step="any" value={localForm.longitud} onChange={(event) => setLocalForm((current) => ({ ...current, longitud: event.target.value }))} />
-                </label>
+                <div className="full-width fig-local-contact-grid">
+                  <section className="fig-local-phone-field" aria-labelledby="fig-local-phone-heading">
+                    <div className="fig-local-phone-heading">
+                      <strong id="fig-local-phone-heading">Teléfonos de contacto</strong>
+                      <span>Elige el país de cada línea. Puedes registrar hasta 3 números.</span>
+                    </div>
+                    <div className="fig-local-phone-list">
+                      {contactPhones.map((phone, index) => {
+                        const selectedCountry = PHONE_COUNTRIES.find(({ code }) => code === phone.country) ?? PHONE_COUNTRIES[0];
+                        const maxDigits = phone.country === "PE"
+                          ? 10
+                          : Math.max(1, 15 - selectedCountry.callingCode.length);
+                        const errorId = `local-phone-error-${index}`;
+
+                        return (
+                          <div className="fig-local-phone-entry" key={index}>
+                            <span className="fig-local-phone-entry-title">Número {index + 1}</span>
+                            <div className="fig-local-phone-inputs">
+                              <label>
+                                País
+                                <select
+                                  value={phone.country}
+                                  aria-label={`País del número ${index + 1}`}
+                                  onChange={(event) => {
+                                    const country = event.target.value;
+                                    setContactPhones((current) => current.map((item, itemIndex) => (
+                                      itemIndex === index ? { ...item, country } : item
+                                    )));
+                                    setPhoneErrors((current) => current.map((error, itemIndex) => (
+                                      itemIndex === index ? "" : error
+                                    )));
+                                  }}
+                                >
+                                  {PHONE_COUNTRIES.map(({ code, name, callingCode }) => (
+                                    <option key={code} value={code}>{name} (+{callingCode})</option>
+                                  ))}
+                                </select>
+                              </label>
+                              <label>
+                                Número celular
+                                <span className="fig-local-phone-number-control">
+                                  <span className="fig-local-phone-prefix" aria-hidden="true">+{selectedCountry.callingCode}</span>
+                                  <input
+                                    type="tel"
+                                    inputMode="numeric"
+                                    pattern="[0-9]*"
+                                    maxLength={maxDigits}
+                                    value={phone.number}
+                                    placeholder={`Máximo ${maxDigits} dígitos`}
+                                    aria-label={`Número celular ${index + 1}`}
+                                    aria-invalid={Boolean(phoneErrors[index])}
+                                    aria-describedby={phoneErrors[index] ? errorId : undefined}
+                                    onChange={(event) => {
+                                      const number = event.target.value.replace(/\D/g, "").slice(0, maxDigits);
+                                      setContactPhones((current) => current.map((item, itemIndex) => (
+                                        itemIndex === index ? { ...item, number } : item
+                                      )));
+                                      setPhoneErrors((current) => current.map((error, itemIndex) => (
+                                        itemIndex === index ? "" : error
+                                      )));
+                                    }}
+                                  />
+                                </span>
+                              </label>
+                              {contactPhones.length > 1 && (
+                                <button
+                                  className="fig-local-phone-remove"
+                                  type="button"
+                                  aria-label={`Quitar número ${index + 1}`}
+                                  title={`Quitar número ${index + 1}`}
+                                  onClick={() => {
+                                    setContactPhones((current) => current.filter((_, itemIndex) => itemIndex !== index));
+                                    setPhoneErrors((current) => current.filter((_, itemIndex) => itemIndex !== index));
+                                  }}
+                                >
+                                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                                    <path d="M4 7h16m-10 4v6m4-6v6M6 7l1 13h10l1-13M9 7V4h6v3" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                                  </svg>
+                                </button>
+                              )}
+                            </div>
+                            {phoneErrors[index] && <small className="fig-local-phone-error" id={errorId} role="alert">{phoneErrors[index]}</small>}
+                          </div>
+                        );
+                      })}
+                    </div>
+                    {contactPhones.length < 3 && (
+                      <button
+                        className="fig-local-phone-add"
+                        type="button"
+                        onClick={() => {
+                          setContactPhones((current) => [...current, createEmptyContactPhone()]);
+                          setPhoneErrors((current) => [...current, ""]);
+                        }}
+                      >
+                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                          <path d="M12 5v14m-7-7h14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+                        </svg>
+                        Añadir otro número <span>({3 - contactPhones.length} disponibles)</span>
+                      </button>
+                    )}
+                  </section>
+                  <label>
+                    Latitud
+                    <input type="number" step="any" value={localForm.latitud} onChange={(event) => setLocalForm((current) => ({ ...current, latitud: event.target.value }))} />
+                  </label>
+                  <label>
+                    Longitud
+                    <input type="number" step="any" value={localForm.longitud} onChange={(event) => setLocalForm((current) => ({ ...current, longitud: event.target.value }))} />
+                  </label>
+                </div>
                 <div className="fig-local-map-block full-width">
                   <div className="fig-local-map-heading">
                     <strong>Marca la ubicación exacta</strong>
